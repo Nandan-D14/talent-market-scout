@@ -1,7 +1,10 @@
 /TODO.md
-/.env
-/.venv/
+.venv/
 __pycache__/
 *.py[cod]
+.env
+.env.*
+!.env.example
 /frontend/node_modules/
 /frontend/dist/
+Joveo_Talent_Agent_Assessment.pdf
