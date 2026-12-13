@@ -1,6 +1,6 @@
 # Talent Market Scout
 
-Talent Market Scout is a hiring-market research agent for Joveo Customer Success Managers. It is designed to turn a role and location into a brief on job demand, compensation, and requested skills, backed by Adzuna postings. When the request is ambiguous, the planned LangGraph workflow pauses for clarification and resumes on the same thread with the CSM's answers.
+Talent Market Scout is a hiring-market research agent for Joveo Customer Success Managers. It is designed to turn a role and location into a brief on job demand, compensation, and requested skills, backed by Adzuna postings. LangGraph pauses when it needs clarification and waits for approval of an editable plan before any live search.
 
 **Current status.** FastAPI supports sample and live Adzuna searches with clarification, search planning, model-selected tool calls, bounded search broadening, batch analysis, and a JSON brief. The React UI starts searches, handles clarification, and displays the resulting brief.
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local app](http://localhost:3000). Send **Data Analyst in Bangalore** to see a sample brief or **Engineer in Texas** to try clarification. Answer each question in the chat. The first message accepts `role in location` or `role, location`. For live search, choose a country under **Live Adzuna search** before sending. Vite proxies `/api` requests to FastAPI on port 8010. The endpoints are also available in the [interactive API docs](http://127.0.0.1:8010/docs).
+Open [the local app](http://localhost:3000). For live search, send **Engineer in Texas**, then reply **Civil Engineer in Dallas**. Change Dallas to Austin in the plan, choose a date limit, and click **Approve and search**. Expand **Search attempts** in the brief to inspect the titles and windows. To try a fixture without credentials, choose **Sample postings** and send **Data Analyst in Bangalore**. Vite proxies `/api` to FastAPI on port 8010.
 
 ### Verify the scaffold
 
@@ -53,45 +53,36 @@ Use [`.env.example`](.env.example) as a reference for configuring `.env` in the 
 | `ADZUNA_APP_ID` | Adzuna application ID. `ADZUNA_ID` also works. |
 | `ADZUNA_APP_KEY` | Adzuna application key. `ADZUNA_API_KEY` also works. |
 
-Git ignores `.env`. Runs with postings can make one optional model call after analysis and ranking, using the source, role, location, posting count, target, and five top skills. The response reports `summary_source` as `llm` or `template`. A missing configuration or failed provider call uses the template.
+Git ignores `.env`. The model receives the request, previous hiring details, and pending questions for interpretation. The user can answer several questions at once. The agent infers the country when possible and asks about missing or ambiguous details. OpenRouter also selects the first approved title through a LangChain tool and can summarize aggregate results.
 
-### Search live Adzuna listings
-
-Send the following JSON to `POST /api/runs` in the [interactive API docs](http://127.0.0.1:8010/docs).
-
-```json
-{"role": "Civil Engineer", "location": "Dallas", "country": "us"}
-```
-
-A supported `country` code selects live search and is saved in the plan even when the run first pauses for clarification. The configured model calls the LangChain `search_adzuna` tool with a title query. The graph fixes the country and location. It starts with a 30-day window and widens to 60 and then 90 days while the count of unique, relevant listings is below target. Each attempt can request up to five pages of 50 listings.
-
-The response exposes `search_attempts` with the title query, date window, number of new relevant postings, and any provider error. The current relevance rule requires the listing title to contain all query words. If the model is unavailable or returns an invalid call, the graph uses the planned title and records `query_source: "planned"`. If Adzuna fails after returning usable postings, the run reports the error and briefs the evidence it has. Omitting `country` selects the sample workflow.
+An invalid or unavailable model response gets one retry. Without usable model output, the backend uses simple role and location parsing, a limited country lookup, approved title order, or a summary template. If the model is unconfigured, it uses these fallbacks directly. Live responses include `notices` for fallbacks.
 
 ## Try the backend workflow
 
-Open the [interactive API docs](http://127.0.0.1:8010/docs) after starting FastAPI. Sample runs work without credentials.
+Use the [interactive API docs](http://127.0.0.1:8010/docs). The following example keeps the same `thread_id` throughout.
 
-1. Send `{"role":"Data Analyst","location":"Bangalore"}` to `POST /api/runs` to get a completed brief with sample posting and skill counts.
-2. Send `{"role":"Engineer","location":"Texas"}` to the same endpoint to get two clarification questions and a thread ID.
-3. Send `{"role":"Civil Engineer","location":"Dallas"}` to `POST /api/runs/{thread_id}/resume` using that ID. The same run completes with the Dallas sample brief. You can also answer one question at a time.
-
-While clarification is pending, the response has `"search_plan": null`. Once the request is clear, `plan_search` writes the plan to `RunState["search_plan"]` and LangGraph checkpoints it on the same thread. The sample lookup reads that plan, and the API returns it alongside the brief.
+1. Send `{"message":"Engineer in Texas"}` to `POST /api/runs`. The response has `status: "needs_clarification"` and questions about discipline and location. A clear request like `{"message":"Data Analyst in Bangalore"}` can go straight to review.
+2. Send `{"message":"Civil Engineer in Dallas"}` to `POST /api/runs/{thread_id}/resume`. If questions remain, reply again on that thread. Once clear, the run returns `needs_approval` and a proposed `search_plan`. No jobs have been fetched yet.
+3. Send the editable fields to `POST /api/runs/{thread_id}/approve`. For example, this runs the search in Austin with a 60-day cap.
 
 ```json
 {
-  "title_query": "Civil Engineer",
-  "location": "Dallas",
-  "country": null,
-  "lookback_days": 30,
-  "target_postings": 200
+  "titles": ["Civil Engineer"],
+  "location": "Austin",
+  "country": "us",
+  "max_days": 60
 }
 ```
 
-The starter plan uses the clarified title as its single query and aims for at least 200 relevant postings. The sample lookup analyzes the available records and reports any gap in `posting_shortfall`. The fictional postings have no dates, so the 30-day lookback is reserved for live search.
+Approval accepts one to three distinct titles, a location, a supported Adzuna country code, and a maximum of 30, 60, or 90 days. Each search starts at 30 days. If there are fewer than 200 unique relevant postings, the backend widens to 60 and then 90 days within the cap. Each round tries the approved titles until the target is reached or a provider error occurs. Each title can request up to five pages of 50 jobs per round.
 
-LangGraph analyzes batches of 25 postings with up to two workers per run. Each worker counts skill mentions in its batch. The brief node combines all counts and ranks the skills once across the full sample before drafting the summary.
+The backend matches all query words against listing titles and deduplicates by Adzuna ID across queries. The response reports `search_attempts`, `posting_shortfall`, and any provider errors. With partial results it returns the available evidence. With a provider failure before any usable results, retry approval on the same thread. A successful search with zero matches returns a completed brief.
 
-Clarification uses a small rule set and checkpoints are stored in memory until the server restarts. The example markets use fictional postings. Other markets return an empty sample.
+### Sample and structured requests
+
+Send `{"message":"Data Analyst in Bangalore","source":"sample"}` for fictional data. The original structured API accepts `{"role":"Data Analyst","location":"Bangalore"}` for sample data and adds `"country":"in"` for live review. Structured requests use field-specific answers such as `{"role":"Civil Engineer","location":"Dallas"}` on the resume endpoint. Only live searches require approval.
+
+LangGraph checkpoints are in memory until the backend restarts. The graph analyzes batches of 25 postings with up to two workers. Skill extraction currently uses keyword matches, and the brief ranks skills after merging batch counts.
 
 ## Planned workflow
 
@@ -104,4 +95,4 @@ The planned brief will expand the current JSON output to include compensation, d
 
 The planned analysis is limited to the postings retrieved for the search. Salary estimates depend on how many listings disclose comparable pay, and hiring outlook is directional because postings measure employer activity.
 
-See [PROJECT.md](PROJECT.md) for the architecture, diagrams, requirements, and acceptance checks. The [optional feature roadmap](PROJECT.md#good-to-haves-and-stretch-goal) covers the web UI, search-plan approval, structured-output retries, parallel analysis, deployment, and cross-run preference memory.
+See [PROJECT.md](PROJECT.md) for the architecture, diagrams, requirements, and acceptance checks. The [feature roadmap](PROJECT.md#good-to-haves-and-stretch-goal) also covers deployment and cross-run preference memory.
