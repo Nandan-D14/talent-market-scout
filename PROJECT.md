@@ -58,6 +58,155 @@ In the planned agent flow, FastAPI starts a run and returns its thread ID along 
 
 The model chooses Adzuna queries within the search plan and extracts structured signals such as skills from descriptions. The graph owns the search-broadening limit. Python deduplicates evidence, merges per-posting skill mentions, and computes statistics from the underlying records. Keeping those calculations in code makes the brief easier to verify.
 
+### Class diagram
+
+The proposed Python types show what the graph carries between nodes and what the final brief exposes. The typed graph state holds the validated request, collected evidence, and analysis for one run.
+
+```mermaid
+classDiagram
+    direction LR
+    class GraphState {
+        <<TypedDict>>
+        HiringRequest request
+        Clarification[] clarifications
+        SearchPlan search_plan
+        SearchAttempt[] search_attempts
+        JobPosting[] postings
+        MarketAnalysis analysis
+        MarketBrief brief
+    }
+    class HiringRequest {
+        str role
+        str location
+        Optional~str~ seniority
+        Optional~str~ work_arrangement
+        Optional~str~ preferred_currency
+    }
+    class Clarification {
+        str question
+        Optional~str~ answer
+    }
+    class SearchPlan {
+        str[] title_variants
+        str country
+        str location
+        date start_date
+        date end_date
+        int target_postings
+    }
+    class SearchAttempt {
+        str[] queries
+        int relevant_count
+        str[] errors
+    }
+    class JobPosting {
+        str source_id
+        str source_url
+        str title
+        str employer
+        date posted_at
+        str description
+        Optional~SalaryObservation~ salary
+    }
+    class MarketAnalysis {
+        int posting_count
+        int salary_disclosure_count
+        int comparable_salary_count
+        Optional~SalaryStats~ salary_stats
+        SkillCount[] skills
+        EmployerCount[] employers
+    }
+    class MarketBrief {
+        str summary
+        Insight[] insights
+        Recommendations recommendations
+        HiringOutlook hiring_outlook
+        RunNotes run_notes
+    }
+    class Insight {
+        str finding
+        Confidence confidence
+        int supporting_postings
+    }
+    GraphState --> "1" HiringRequest
+    GraphState --> "0..*" Clarification
+    GraphState --> "0..1" SearchPlan
+    GraphState --> "0..*" SearchAttempt
+    GraphState --> "0..*" JobPosting
+    GraphState --> "0..1" MarketAnalysis
+    GraphState --> "0..1" MarketBrief
+    MarketBrief *-- "0..*" Insight
+```
+
+### Sequence diagram
+
+For “Engineer, Texas,” the first request stops at clarification. The browser sends the answers in a second request, and FastAPI resumes the saved graph thread before the job search begins.
+
+```mermaid
+sequenceDiagram
+    actor User as Recruiter
+    participant UI as React
+    participant API as FastAPI
+    participant Graph as LangGraph
+    participant Store as InMemorySaver
+    participant Model as OpenAI via LangChain
+    participant Tool as Adzuna search tool
+    participant Adzuna as Adzuna API
+
+    User->>UI: Submit Engineer, Texas
+    UI->>API: POST /api/runs with the hiring request
+    API->>Graph: Invoke with a new thread ID
+    Graph->>Model: Evaluate scope and draft clarifying questions
+    Model-->>Graph: Ask for engineering discipline and location scope
+    Graph->>Store: Save paused state for the thread ID
+    Graph-->>API: Return interrupt with questions
+    API-->>UI: Return thread ID and questions
+    UI-->>User: Show clarification form
+    User->>UI: Answer civil engineer, Dallas
+    UI->>API: POST /api/runs/{thread_id}/resume with answers
+    API->>Graph: Invoke Command with answers and the same thread ID
+    Graph->>Store: Load checkpoint for the thread ID
+    Store-->>Graph: Restore paused state
+    Graph->>Model: Plan the search and select a tool query
+    Model-->>Graph: Request an Adzuna tool call
+    Graph->>Tool: Execute the model-selected query
+    Tool->>Adzuna: Request job postings
+    Adzuna-->>Tool: Return postings and metadata
+    Tool-->>Graph: Return search results
+    Note over Graph,Model: Analyze available evidence and validate the market brief
+    Graph-->>API: Return completed brief
+    API-->>UI: Return brief for display and download
+    UI-->>User: Show report and export actions
+```
+
+The endpoint paths in this diagram are proposed. A clear request skips the clarification exchange and proceeds to search within the initial run.
+
+### Data flow diagram
+
+This diagram follows the evidence from intake through the two formats generated from the same validated brief.
+
+```mermaid
+flowchart TD
+    Request["Hiring request and clarification answers"] --> Plan["Validate input and build search plan"]
+    Plan --> Search["Adzuna tool queries"]
+    Search --> Raw["Raw postings, source metadata, and fetch outcomes"]
+    Raw --> Normalize["Filter relevance, normalize fields, and deduplicate by posting identity"]
+    Normalize --> Evidence["Unique relevant postings with source references"]
+    Evidence --> Demand["Count postings, recency, and top employers"]
+    Evidence --> Pay["Count salary disclosures and normalize comparable observations"]
+    Evidence --> Skills["Extract skills in batches, normalize aliases, and merge by posting ID"]
+    Demand --> Aggregate["Combine metrics, coverage, and supporting counts"]
+    Pay --> Aggregate
+    Skills --> Aggregate
+    Request --> Notes["Record questions, answers, search scope, retries, and assumptions"]
+    Plan --> Notes
+    Raw --> Notes
+    Aggregate --> Brief["Apply confidence rules and validate the Pydantic brief"]
+    Notes --> Brief
+    Brief --> JSON["JSON export"]
+    Brief --> Markdown["Markdown export"]
+```
+
 ## Functional requirements
 
 | ID | Requirement |
