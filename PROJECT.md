@@ -2,9 +2,11 @@
 
 ## Purpose and scope
 
-Turn a hiring request into a market brief that a customer success manager can share with a client. The brief summarizes observed demand, compensation, and skills for a role and location, and recommends a job title, salary band when supported, and skills to highlight.
+Turn a hiring request into a market brief that a Joveo Customer Success Manager can share with a client hiring manager or recruiter. The CSM enters the request, answers clarifying questions, and reviews the brief before sharing it. The brief summarizes observed demand, compensation, and skills for a role and location, and recommends a job title, salary band when supported, and skills to highlight.
 
 The unit of analysis is a job posting. Resume matching and candidate ranking are outside scope. The React frontend and FastAPI backend are scaffolded. The workflow and market brief interface below describe the planned implementation.
+
+The assessment build runs locally with no paid services. Use a local Ollama model, sample postings during development, and live Adzuna calls within its free allowance for integration checks and final sample runs. In-memory checkpoints are sufficient for the demo. Neon is optional for restart recovery if its free tier meets the need. The live jobs search requires no vector database.
 
 ## Technology stack
 
@@ -13,7 +15,7 @@ The unit of analysis is a job posting. Resume matching and candidate ranking are
 | Runtime and dependencies | Python 3.12 and uv with a committed `uv.lock` |
 | Workflow | LangGraph typed `StateGraph`, conditional edges, `interrupt()`, and `Command(resume=...)` |
 | Run checkpointing | LangGraph `InMemorySaver`, keyed by a unique thread ID per run |
-| Model and tools | LangChain, `langchain-openai`, and an Adzuna search function exposed as a model-bound `@tool` |
+| Model and tools | LangChain, `langchain-ollama` with a local Ollama model, and an Adzuna search function exposed as a model-bound `@tool` |
 | Jobs data | Adzuna API via HTTPX, using credentials and a country-specific search endpoint |
 | Structured data and output | Pydantic models for search plans, extraction results, and the final market brief. Python renders Markdown from the validated brief and serializes it to JSON. |
 | Backend API | FastAPI served by Uvicorn, with Pydantic request and response schemas |
@@ -149,7 +151,7 @@ sequenceDiagram
     participant API as FastAPI
     participant Graph as LangGraph
     participant Store as InMemorySaver
-    participant Model as OpenAI via LangChain
+    participant Model as Local Ollama model via LangChain
     participant Tool as Adzuna search tool
     participant Adzuna as Adzuna API
 
@@ -265,7 +267,7 @@ These are planned additions after the core workflow works end to end.
 | Search-plan approval | Add a second LangGraph pause after planning and before the first Adzuna call. Show the title variants, location, and date range. Resume the same thread with the approved or edited plan, then use that plan for the search. |
 | Retry or fallback for malformed model output | Retry once with the Pydantic validation feedback when a model response fails schema validation. Surface a clear error if the retry also fails. A fallback model is another option. |
 | Parallel batch analysis | Use LangGraph `Send` to analyze batches concurrently. Merge results by posting ID, count each posting once, and compute salary statistics from pooled observations. |
-| Deployed app | Provide a reviewer-accessible link once the core workflow is verified with live credentials. |
+| Deployed app | Provide a reviewer-accessible link if a free deployment can run the verified workflow. The local demo is sufficient for the required walkthrough. |
 
 **Stretch goal.** Use a LangGraph `Store` to remember a user's preferences across runs. For example, a user who chooses GBP in one run can see it prefilled on their next request. The checkpointer preserves progress within an individual run. The Store carries preferences across runs.
 
@@ -274,10 +276,10 @@ These are planned additions after the core workflow works end to end.
 ## Build and submission
 
 1. Implement the graph and verify the clear path and checkpointed clarification flow with fixture data.
-2. Connect Adzuna and verify relevance filtering, deduplication, bounded search broadening, and failure handling.
+2. Verify that the selected Ollama model can call a bound tool and produce Pydantic-validated output. Connect Adzuna and verify relevance filtering, deduplication, bounded search broadening, and failure handling.
 3. Add batched analysis, the confidence rules, and the Pydantic brief rendered in both formats.
 4. Connect the React workflow to the FastAPI endpoints, run the live examples, and prepare the assessment deliverables.
 
 The submission consists of a **public GitHub repository** with a README and `.env.example`, **two sample runs** under `samples/` with JSON and Markdown briefs and any clarification questions, a **one-page write-up**, and a **2–3 minute recorded walkthrough**. The assessment asks for submission within three days of receipt. A deployed link is optional.
 
-Live verification requires `OPENAI_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in the local `.env`. See the [setup instructions](README.md).
+Live verification requires a running local Ollama instance, a compatible model, and `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in the local `.env`. See the [setup instructions](README.md).

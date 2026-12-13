@@ -1,6 +1,6 @@
 # Talent Market Scout
 
-Talent Market Scout is a hiring-market research agent in development. It is designed to turn a role and location into a brief on job demand, compensation, and requested skills, backed by Adzuna postings. When the request is ambiguous, the planned LangGraph workflow pauses for clarification and resumes on the same thread with the recruiter's answers.
+Talent Market Scout is a hiring-market research agent for Joveo Customer Success Managers. It is designed to turn a role and location into a brief on job demand, compensation, and requested skills, backed by Adzuna postings. When the request is ambiguous, the planned LangGraph workflow pauses for clarification and resumes on the same thread with the CSM's answers.
 
 **Current status.** The React and Vite frontend and the FastAPI backend are runnable. The UI shows whether it can reach the backend. The agent workflow, live job search, market brief, and sample runs are pending.
 
@@ -36,17 +36,18 @@ curl -fsS http://localhost:3000/api/health
 
 From `frontend/`, run `npm run build` to verify the production frontend bundle.
 
-## API credentials
+## Model and jobs configuration
 
-The health check runs without credentials. For live agent testing once the integrations are implemented, copy [`.env.example`](.env.example) to `.env` in the repository root and set the following values.
+The health check runs without credentials. Once the integrations are implemented, run Ollama locally and use Adzuna within its free allowance. Copy [`.env.example`](.env.example) to `.env` in the repository root to configure the backend.
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | OpenAI model access through LangChain |
+| `OLLAMA_BASE_URL` | Local Ollama server URL, defaulting to `http://127.0.0.1:11434` |
+| `OLLAMA_MODEL` | Downloaded Ollama model name. Choose a model that passes tool-calling and structured-output checks. |
 | `ADZUNA_APP_ID` | Adzuna application ID |
 | `ADZUNA_APP_KEY` | Adzuna application key |
 
-Keep these values in the local `.env` file, which Git ignores. Only the backend will use them.
+Keep Adzuna credentials in the local `.env` file, which Git ignores. The planned local Ollama integration needs no model API key. Sample postings can be used during development to conserve the Adzuna allowance.
 
 ## Planned workflow and examples
 
