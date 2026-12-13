@@ -2,7 +2,7 @@
 
 Talent Market Scout is a hiring-market research agent for Joveo Customer Success Managers. It is designed to turn a role and location into a brief on job demand, compensation, and requested skills, backed by Adzuna postings. When the request is ambiguous, the planned LangGraph workflow pauses for clarification and resumes on the same thread with the CSM's answers.
 
-**Current status.** FastAPI supports sample and live Adzuna searches with clarification, search planning, model-selected tool calls, bounded search broadening, batch analysis, and a JSON brief. The React UI shows API connectivity.
+**Current status.** FastAPI supports sample and live Adzuna searches with clarification, search planning, model-selected tool calls, bounded search broadening, batch analysis, and a JSON brief. The React UI starts searches, handles clarification, and displays the resulting brief.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local app](http://localhost:3000). It should display **API connected**. Vite proxies `/api` requests to FastAPI on port 8010. You can inspect the endpoint in the [interactive API docs](http://127.0.0.1:8010/docs).
+Open [the local app](http://localhost:3000). Send **Data Analyst in Bangalore** to see a sample brief or **Engineer in Texas** to try clarification. Answer each question in the chat. The first message accepts `role in location` or `role, location`. For live search, choose a country under **Live Adzuna search** before sending. Vite proxies `/api` requests to FastAPI on port 8010. The endpoints are also available in the [interactive API docs](http://127.0.0.1:8010/docs).
 
 ### Verify the scaffold
 
@@ -38,20 +38,18 @@ From `frontend/`, run `npm run build` to verify the production frontend bundle.
 
 ## GitHub checks and releases
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests and builds the frontend on pull requests to `main` and pushes to `main`. Run the backend check locally with `uv run --locked python -m unittest discover -s backend -v`.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests and builds the frontend on pull requests to `main` and pushes to `main`. Run the backend check locally with `uv run --locked python -m unittest discover -s backend/test -v`.
 
 Push a version tag such as `v0.1.0` from the updated `main` to publish a GitHub release containing the built frontend bundle and tagged source.
 
 ## Model and jobs configuration
 
-Use [`.env.example`](.env.example) as a reference for configuring `.env` in the repository root. For Gemini, set `GEMINI_API_KEY`. The default model is `gemini-3.5-flash-lite` through Google's OpenAI-compatible endpoint. To use another compatible provider, set its base URL, model identifier, and API key.
+Use [`.env.example`](.env.example) as a reference for configuring `.env` in the repository root. Set both OpenRouter variables to enable model-selected search queries and brief summaries.
 
 | Variable | Purpose |
 | --- | --- |
-| `GEMINI_API_KEY` | Google Gemini API key for tool calls and brief summaries |
-| `LLM_BASE_URL` | Provider API root, including its version path such as `/v1`. The backend appends `/chat/completions`. |
-| `LLM_MODEL` | Model identifier accepted by that endpoint. With Gemini, overrides the default model. |
-| `LLM_API_KEY` | Bearer token, if required by your provider |
+| `OPENROUTER_API_KEY` | OpenRouter API key |
+| `OPENROUTER_MODEL` | OpenRouter model ID that supports tool calling |
 | `ADZUNA_APP_ID` | Adzuna application ID. `ADZUNA_ID` also works. |
 | `ADZUNA_APP_KEY` | Adzuna application key. `ADZUNA_API_KEY` also works. |
 
