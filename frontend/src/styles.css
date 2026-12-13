@@ -157,3 +157,41 @@ textarea::placeholder { color: #79768a; }
   .intro .orb { animation: none; }
   button { transition: none; }
 }
+
+.run-notice { color: var(--muted); font-size: .86rem; }
+.plan fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.plan-titles, .plan-window { grid-column: 1 / -1; }
+.plan-titles, .plan label { display: grid; gap: .4rem; min-width: 0; }
+.plan .toolbar { margin: 0; }
+.plan .toolbar button, .plan-title button { border: 0; padding: .35rem; color: var(--accent); }
+.plan-title { display: flex; gap: .5rem; }
+.plan input, .plan select {
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fafafe;
+  padding: .7rem;
+  border: 1px solid #ded9f0;
+  border-radius: .7rem;
+  width: 100%;
+  min-width: 0;
+}
+.plan :is(input, select):focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.plan .approve { background: var(--accent); color: white; justify-self: end; padding: .8rem 1.25rem; }
+.plan .approve:hover:enabled { background: var(--accent-dark); }
+@media (max-width: 540px) {
+  .plan fieldset { grid-template-columns: minmax(0, 1fr); }
+  .plan .approve { justify-self: stretch; }
+  .plan input, .plan select { font-size: 1rem; }
+}

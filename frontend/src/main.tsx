@@ -7,15 +7,11 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AIConversation, AILoader, AIMessage, AISuggestions } from './smooth-ui'
+import { PlanEditor, type SearchPlan } from './search-plan'
 import './styles.css'
 
 const queryClient = new QueryClient()
-const regions = new Intl.DisplayNames(['en'], { type: 'region' })
-const countries = 'at au be br ca ch de es fr gb in it mx nl nz pl sg us za'
-  .split(' ')
-  .map((code) => ({ code, label: regions.of(code.toUpperCase()) ?? code.toUpperCase() }))
-  .sort((a, b) => a.label.localeCompare(b.label))
-type Question = { field: 'role' | 'location'; prompt: string }
+type Question = { prompt: string }
 type SearchAttempt = {
   title_query: string
   lookback_days: number
@@ -31,12 +27,13 @@ type MarketBrief = {
   summary: string
   skills: Record<string, number>
 }
-type Run = { thread_id: string; search_attempts: SearchAttempt[] } & (
+type Run = { thread_id: string; search_attempts: SearchAttempt[]; notices: string[] } & (
+  | { status: 'needs_approval'; questions: []; search_plan: SearchPlan; brief: null }
   | { status: 'needs_clarification'; questions: Question[]; brief: null }
   | { status: 'completed'; questions: []; brief: MarketBrief }
 )
 type CompletedRun = Extract<Run, { status: 'completed' }>
-type RunRequest = { path: string; payload: Record<string, string> }
+type RunRequest = { path: string; payload: Record<string, unknown> }
 
 async function submitRun({ path, payload }: RunRequest): Promise<Run> {
   let response
@@ -81,6 +78,9 @@ function Brief({ run }: { run: CompletedRun }) {
         <span>Postings analyzed</span>
         <span className="source-tag"><Database size={14} aria-hidden="true" />{brief.source === 'adzuna' ? 'Adzuna' : 'Sample data'}</span>
       </div>
+      {attempts.some(attempt => attempt.error) && (
+        <p role="alert">Partial results. {attempts.find(attempt => attempt.error)?.error}</p>
+      )}
       <p className="brief-summary">{brief.summary}</p>
       {brief.posting_shortfall > 0 && brief.source === 'adzuna' && (
         <p>The search fell {brief.posting_shortfall} postings short of the target.</p>
@@ -118,21 +118,12 @@ function Brief({ run }: { run: CompletedRun }) {
 
 type Turn = { from: 'user' | 'assistant'; text: string }
 
-function parseRequest(text: string): RunRequest['payload'] | null {
-  const match = text.match(/^(.+?)(?:\s+in\s+|,\s*)(.+)$/i)
-  if (!match) return null
-  const role = match[1].trim().replace(/^(?:find|search for|research|show me)\s+/i, '').replace(/\s+(?:jobs|postings|roles)$/i, '')
-  const location = match[2].trim().replace(/[?.]$/, '')
-  return role && location ? { role, location } : null
-}
-
 function App() {
   const [connection, setConnection] = useState('Checking API…')
   const [run, setRun] = useState<Run | null>(null)
   const [history, setHistory] = useState<Turn[]>([])
-  const [country, setCountry] = useState('')
+  const [source, setSource] = useState('adzuna')
   const [draft, setDraft] = useState('')
-  const [hint, setHint] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const question = run?.questions[0]
   const mutation = useMutation({
@@ -141,8 +132,10 @@ function App() {
     onSuccess(response) {
       setRun(response)
       setDraft('')
-      const next = response.questions[0]
-      if (next) setHistory(previous => [...previous, { from: 'assistant', text: next.prompt }])
+      const prompts = response.questions.map(question => question.prompt)
+      if (prompts.length) {
+        setHistory(previous => [...previous, { from: 'assistant', text: prompts.join(' ') }])
+      }
     },
   })
   const busy = mutation.isPending
@@ -174,13 +167,7 @@ function App() {
   function send() {
     const text = draft.trim()
     if (!text || busy) return
-    const payload = question ? { [question.field]: text } : parseRequest(text)
-    if (!payload) {
-      setHint('Include a role and location, like “Data Analyst in Bangalore”.')
-      return
-    }
-    if (!question && country) payload.country = country
-    setHint('')
+    const payload = question ? { message: text } : { message: text, source }
     setHistory(previous => {
       const turns = mutation.isError ? previous.slice(0, -1) : previous
       return [...turns, { from: 'user', text }]
@@ -195,8 +182,7 @@ function App() {
     mutation.reset()
     setRun(null)
     setHistory([])
-    setCountry('')
-    setHint('')
+    setSource('adzuna')
     setDraft('')
   }
 
@@ -218,7 +204,23 @@ function App() {
               {history.map((turn, index) => (
                 <AIMessage key={index} from={turn.from}>{turn.text}</AIMessage>
               ))}
-              {busy && <AIMessage from="assistant"><AILoader label="Working on your request" /></AIMessage>}
+              {run?.notices.map(notice => <p key={notice} className="run-notice">{notice}</p>)}
+              {run?.status === 'needs_approval' && (
+                <AIMessage from="assistant">
+                  <PlanEditor
+                    plan={run.search_plan}
+                    busy={busy}
+                    error={mutation.error?.message}
+                    onApprove={payload => mutation.mutate({
+                      path: '/api/runs/' + encodeURIComponent(run.thread_id) + '/approve',
+                      payload,
+                    })}
+                  />
+                </AIMessage>
+              )}
+              {busy && run?.status !== 'needs_approval' && (
+                <AIMessage from="assistant"><AILoader label="Reading your request" /></AIMessage>
+              )}
               {run?.status === 'completed' && <AIMessage from="assistant"><Brief run={run} /></AIMessage>}
             </div>
           </AIConversation>
@@ -226,24 +228,24 @@ function App() {
           <div className="intro">
             <div className="orb" aria-hidden="true" />
             <h1>Which market should we scout?</h1>
-            <p>Tell me the role and location. I’ll check job postings and highlight the most requested skills.</p>
+            <p>Describe who you’re hiring and where. Review the search plan before I check live postings.</p>
           </div>
         )}
-        {run?.brief ? (
+        {run?.status === 'needs_approval' ? null : run?.brief ? (
           <button className="restart" onClick={reset}><RotateCcw size={16} />Start a new search</button>
         ) : (
           <div className="compose-area">
-            {(hint || mutation.isError) && <p role="alert">{hint || mutation.error?.message}</p>}
+            {mutation.isError && <p role="alert">{mutation.error.message}</p>}
             <form className="composer" onSubmit={event => { event.preventDefault(); send() }}>
               <textarea
                 ref={input}
                 aria-label={question?.prompt ?? 'Hiring request'}
                 placeholder={question ? 'Type your answer…' : 'Try “Data Analyst in Bangalore”'}
                 rows={2}
-                maxLength={question ? 200 : 405}
+                maxLength={2000}
                 value={draft}
                 disabled={busy}
-                onChange={event => { setDraft(event.target.value); setHint('') }}
+                onChange={event => setDraft(event.target.value)}
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault()
@@ -253,15 +255,13 @@ function App() {
               />
               <div className="toolbar">
                 <label className="source">
-                  {country ? <Globe2 size={16} /> : <Database size={16} />}
-                  {country ? 'Adzuna · ' + regions.of(country.toUpperCase()) : 'Sample postings'}
+                  {source === 'adzuna' ? <Globe2 size={16} /> : <Database size={16} />}
+                  {source === 'adzuna' ? 'Live Adzuna search' : 'Sample postings'}
                   {!run && <ChevronDown size={14} />}
-                  <select aria-label="Data source" disabled={busy || !!run} value={country}
-                    onChange={event => setCountry(event.target.value)}>
-                    <option value="">Sample postings</option>
-                    <optgroup label="Live Adzuna search">
-                      {countries.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
-                    </optgroup>
+                  <select aria-label="Data source" disabled={busy || !!run} value={source}
+                    onChange={event => setSource(event.target.value)}>
+                    <option value="adzuna">Live Adzuna search</option>
+                    <option value="sample">Sample postings</option>
                   </select>
                 </label>
                 <button type="submit" className="send" aria-label="Send message" disabled={busy || !draft.trim()}>
@@ -272,8 +272,6 @@ function App() {
             {!started && (
               <AISuggestions onSelect={value => {
                 setDraft(value)
-                setCountry('')
-                setHint('')
                 input.current?.focus()
               }} />
             )}
