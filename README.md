@@ -36,6 +36,12 @@ curl -fsS http://localhost:3000/api/health
 
 From `frontend/`, run `npm run build` to verify the production frontend bundle.
 
+## GitHub checks and releases
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs the backend tests and frontend build on pull requests to `main` and pushes to `main`. It uses the lockfiles and runs without Ollama or Adzuna credentials. To run the backend check locally from the repo root, use `uv run --locked python -m unittest discover -s backend -v`.
+
+After merging a version you want to release, create a version tag on the updated `main` branch and push it. For example, `git tag v0.1.0` followed by `git push origin v0.1.0`. Once the checks pass, Actions publishes a GitHub Release with the compiled frontend bundle. GitHub also attaches the tagged source. The release is downloadable. Hosting the frontend, FastAPI, and Ollama is a separate deployment step.
+
 ## Model and jobs configuration
 
 The health check runs without credentials. Once the integrations are implemented, run Ollama locally and use Adzuna within its free allowance. Copy [`.env.example`](.env.example) to `.env` in the repository root to configure the backend.

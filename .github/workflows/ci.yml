@@ -1,0 +1,84 @@
+name: Build and release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Run backend tests
+        run: uv run --locked python -m unittest discover -s backend -v
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build frontend
+        run: npm run build
+      - name: Package frontend for release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: tar -czf frontend-dist.tar.gz -C dist .
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: frontend-release
+          path: frontend/frontend-dist.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Publish GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: frontend-release
+      - name: Publish frontend bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" frontend-dist.tar.gz --clobber
+          else
+            gh release create "$RELEASE_TAG" frontend-dist.tar.gz --verify-tag --generate-notes
+          fi
