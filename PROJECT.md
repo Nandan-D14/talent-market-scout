@@ -255,6 +255,22 @@ flowchart TD
 | Adzuna rate limit, timeout, error, or unsupported country | Report the condition clearly, retain any usable evidence, and identify unsupported coverage or failed queries in the run notes. |
 | Malformed model output | Validate against the schema and surface a clear error if a valid brief cannot be produced. |
 
+## Good-to-haves and stretch goal
+
+These are planned additions after the core workflow works end to end.
+
+| Good-to-have | Proposed implementation |
+| --- | --- |
+| Minimal web UI | Use the React and FastAPI scaffold to collect a role and location, show clarification questions inline, and display the completed brief with JSON and Markdown downloads. |
+| Search-plan approval | Add a second LangGraph pause after planning and before the first Adzuna call. Show the title variants, location, and date range. Resume the same thread with the approved or edited plan, then use that plan for the search. |
+| Retry or fallback for malformed model output | Retry once with the Pydantic validation feedback when a model response fails schema validation. Surface a clear error if the retry also fails. A fallback model is another option. |
+| Parallel batch analysis | Use LangGraph `Send` to analyze batches concurrently. Merge results by posting ID, count each posting once, and compute salary statistics from pooled observations. |
+| Deployed app | Provide a reviewer-accessible link once the core workflow is verified with live credentials. |
+
+**Stretch goal.** Use a LangGraph `Store` to remember a user's preferences across runs. For example, a user who chooses GBP in one run can see it prefilled on their next request. The checkpointer preserves progress within an individual run. The Store carries preferences across runs.
+
+**Priority for the assessment.** Start with the UI, one structured-output retry, and search-plan approval after the required workflow passes its acceptance checks. In the demo, edit the search plan's location, approve it, and show that the Adzuna query uses the revised location.
+
 ## Build and submission
 
 1. Implement the graph and verify the clear path and checkpointed clarification flow with fixture data.
@@ -262,6 +278,6 @@ flowchart TD
 3. Add batched analysis, the confidence rules, and the Pydantic brief rendered in both formats.
 4. Connect the React workflow to the FastAPI endpoints, run the live examples, and prepare the assessment deliverables.
 
-The submission consists of a **public GitHub repository** with a README and `.env.example`, **two sample runs** under `samples/` with JSON and Markdown briefs and any clarification questions, a **one-page write-up**, and a **2–3 minute recorded walkthrough**. The assessment asks for submission within three days of receipt. A deployed link is optional. Search-plan approval, parallel analysis via LangGraph `Send`, retries for malformed model output, and cross-run preference memory are possible extensions after the core flow works.
+The submission consists of a **public GitHub repository** with a README and `.env.example`, **two sample runs** under `samples/` with JSON and Markdown briefs and any clarification questions, a **one-page write-up**, and a **2–3 minute recorded walkthrough**. The assessment asks for submission within three days of receipt. A deployed link is optional.
 
 Live verification requires `OPENAI_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in the local `.env`. See the [setup instructions](README.md).
