@@ -36,6 +36,12 @@ curl -fsS http://localhost:3000/api/health
 
 From `frontend/`, run `npm run build` to verify the production frontend bundle.
 
+## GitHub checks and releases
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests and builds the frontend on pull requests to `main` and pushes to `main`. Run the backend check locally with `uv run --locked python -m unittest discover -s backend -v`.
+
+Push a version tag such as `v0.1.0` from the updated `main` to publish a GitHub release containing the built frontend bundle and tagged source.
+
 ## Model and jobs configuration
 
 Use [`.env.example`](.env.example) as a reference for configuring `.env` in the repository root. For Gemini, set `GEMINI_API_KEY`. The default model is `gemini-3.5-flash-lite` through Google's OpenAI-compatible endpoint. To use another compatible provider, set its base URL, model identifier, and API key.
