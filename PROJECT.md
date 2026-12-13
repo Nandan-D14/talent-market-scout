@@ -6,7 +6,7 @@ Turn a hiring request into a market brief that a Joveo Customer Success Manager 
 
 The unit of analysis is a job posting. Resume matching and candidate ranking are outside scope. The React frontend and FastAPI backend are scaffolded. The workflow and market brief interface below describe the planned implementation.
 
-The assessment build runs locally with no paid services. Use a local Ollama model, sample postings during development, and live Adzuna calls within its free allowance for integration checks and final sample runs. In-memory checkpoints are sufficient for the demo. Neon is optional for restart recovery if its free tier meets the need. The live jobs search requires no vector database.
+The assessment build runs locally with no paid services. Use a free-tier OpenAI-compatible model, sample postings during development, and live Adzuna calls within its free allowance for integration checks and final sample runs. In-memory checkpoints are sufficient for the demo. Neon is optional for restart recovery if its free tier meets the need. The live jobs search requires no vector database.
 
 ## Technology stack
 
@@ -15,7 +15,7 @@ The assessment build runs locally with no paid services. Use a local Ollama mode
 | Runtime and dependencies | Python 3.12 and uv with a committed `uv.lock` |
 | Workflow | LangGraph typed `StateGraph`, conditional edges, `interrupt()`, and `Command(resume=...)` |
 | Run checkpointing | LangGraph `InMemorySaver`, keyed by a unique thread ID per run |
-| Model and tools | LangChain, `langchain-ollama` with a local Ollama model, and an Adzuna search function exposed as a model-bound `@tool` |
+| Model and tools | OpenAI-compatible Chat Completions for brief summaries, with a planned Adzuna search function exposed as a model-bound LangChain `@tool` |
 | Jobs data | Adzuna API via HTTPX, using credentials and a country-specific search endpoint |
 | Structured data and output | Pydantic models for search plans, extraction results, and the final market brief. Python renders Markdown from the validated brief and serializes it to JSON. |
 | Backend API | FastAPI served by Uvicorn, with Pydantic request and response schemas |
@@ -151,7 +151,7 @@ sequenceDiagram
     participant API as FastAPI
     participant Graph as LangGraph
     participant Store as InMemorySaver
-    participant Model as Local Ollama model via LangChain
+    participant Model as OpenAI-compatible model
     participant Tool as Adzuna search tool
     participant Adzuna as Adzuna API
 
@@ -215,11 +215,11 @@ flowchart TD
 | --- | --- |
 | FR-01 | Accept a role and location plus optional seniority, work arrangement, and preferred currency. |
 | FR-02 | Route ambiguous requests to a LangGraph interrupt with 1–3 targeted questions. Resume the same thread, incorporate answers, and handle answers that leave the role or location unresolved. Clear requests proceed directly. |
-| FR-03 | Plan title variants, location, date range, and a target posting count. Use the model-bound LangChain tool to fetch real postings from Adzuna. |
+| FR-03 | Plan title variants, location, and date range with a goal of at least 200 relevant postings. Use the model-bound LangChain tool to fetch real postings from Adzuna. |
 | FR-04 | Filter for relevance and deduplicate postings across queries and attempts. Broaden the search at most twice when the relevant pool is too small, then continue with the available evidence and report the shortfall. |
 | FR-05 | Report demand using relevant postings found, posting recency, and top hiring employers. Identify the source and analysis window. |
 | FR-06 | Report salary disclosure as a share of analyzed postings. Compute the median and middle 50% from comparable salary observations in a single currency and pay period. Record conversion assumptions and how many postings support the estimates. |
-| FR-07 | Extract requested skills, merge aliases such as Postgres and PostgreSQL, and count each normalized skill once per posting. Split runs with more than 200 postings into batches and merge results by posting identity. |
+| FR-07 | Extract requested skills, merge aliases such as Postgres and PostgreSQL, and count each normalized skill once per posting. Analyze independent batches with bounded concurrency, merge results from deduplicated postings, and rank skills once from the aggregate counts. |
 | FR-08 | Output a validated market brief as JSON and Markdown. Include a 2–3 sentence summary, insights with confidence tags and posting counts, recommendations for title, salary band and skills, one hiring outlook with a one-line reason, and run notes. |
 | FR-09 | In the React UI, support intake, inline clarification, progress states, results, and both downloads. The assessment treats the UI as optional. |
 
@@ -276,10 +276,10 @@ These are planned additions after the core workflow works end to end.
 ## Build and submission
 
 1. Implement the graph and verify the clear path and checkpointed clarification flow with fixture data.
-2. Verify that the selected Ollama model can call a bound tool and produce Pydantic-validated output. Connect Adzuna and verify relevance filtering, deduplication, bounded search broadening, and failure handling.
+2. Verify that the selected OpenAI-compatible model supports the planned tool calls and structured outputs. Connect Adzuna and verify relevance filtering, deduplication, bounded search broadening, and failure handling.
 3. Add batched analysis, the confidence rules, and the Pydantic brief rendered in both formats.
 4. Connect the React workflow to the FastAPI endpoints, run the live examples, and prepare the assessment deliverables.
 
 The submission consists of a **public GitHub repository** with a README and `.env.example`, **two sample runs** under `samples/` with JSON and Markdown briefs and any clarification questions, a **one-page write-up**, and a **2–3 minute recorded walkthrough**. The assessment asks for submission within three days of receipt. A deployed link is optional.
 
-Live verification requires a running local Ollama instance, a compatible model, and `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in the local `.env`. See the [setup instructions](README.md).
+Live search verification will require `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in the local `.env`. Model-backed summaries use the provider settings in the [setup instructions](README.md).
