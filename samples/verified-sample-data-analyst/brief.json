@@ -1,0 +1,382 @@
+{
+  "generated_at": "2026-12-14T14:29:54.456270+00:00",
+  "country": null,
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "seniority": null,
+  "work_arrangement": null,
+  "preferred_currency": null,
+  "source": "sample",
+  "posting_count": 3,
+  "posting_shortfall": 197,
+  "skills": {
+    "SQL": 3,
+    "Excel": 2,
+    "PostgreSQL": 2,
+    "Power BI": 2,
+    "Python": 2,
+    "A/B Testing": 1,
+    "Tableau": 1
+  },
+  "summary": "The fictional sample returned 3 unique Data Analyst postings in Bangalore over the last 30 days. The sample identifies 2 distinct employers, and employers disclosed pay in 100.0% of postings (3 of 3). The most frequent skill was SQL (3 of 3 postings).",
+  "summary_source": "llm",
+  "analysis_window_days": 30,
+  "demand": {
+    "posting_count": 3,
+    "target_postings": 200,
+    "posting_shortfall": 197,
+    "api_reported_count": null,
+    "work_arrangement_matches": null,
+    "source": "sample",
+    "analysis_window_days": 30,
+    "recency": {
+      "dated_postings": 3,
+      "undated_postings": 0,
+      "last_7_days": 2,
+      "last_30_days": 3,
+      "older_than_30_days": 0,
+      "earliest_date": "2026-11-26",
+      "latest_date": "2026-12-12",
+      "share_last_7_days": 0.6667,
+      "share_last_30_days": 1.0
+    },
+    "top_employers": [
+      {
+        "name": "Apex Analytics (Sample)",
+        "count": 2,
+        "share": 0.6667
+      },
+      {
+        "name": "Northstar Retail (Sample)",
+        "count": 1,
+        "share": 0.3333
+      }
+    ],
+    "known_employer_count": 3,
+    "unique_employer_count": 2
+  },
+  "compensation": {
+    "analyzed_postings": 3,
+    "disclosed_count": 3,
+    "predicted_excluded_count": 0,
+    "disclosure_rate": 1.0,
+    "comparable_count": 3,
+    "excluded_incomparable_count": 0,
+    "currency": "INR",
+    "pay_period": "annual",
+    "median": 1200000.0,
+    "p25": 1125000.0,
+    "p75": 1375000.0,
+    "min_observed": 1050000.0,
+    "max_observed": 1550000.0,
+    "withheld_reason": null,
+    "conversion_assumptions": [
+      "Salary ranges use the midpoint of the stated minimum and maximum."
+    ]
+  },
+  "top_skills": [
+    {
+      "skill": "SQL",
+      "count": 3,
+      "share": 1.0
+    },
+    {
+      "skill": "Excel",
+      "count": 2,
+      "share": 0.6667
+    },
+    {
+      "skill": "PostgreSQL",
+      "count": 2,
+      "share": 0.6667
+    },
+    {
+      "skill": "Power BI",
+      "count": 2,
+      "share": 0.6667
+    },
+    {
+      "skill": "Python",
+      "count": 2,
+      "share": 0.6667
+    },
+    {
+      "skill": "A/B Testing",
+      "count": 1,
+      "share": 0.3333
+    },
+    {
+      "skill": "Tableau",
+      "count": 1,
+      "share": 0.3333
+    }
+  ],
+  "insights": [
+    {
+      "category": "demand",
+      "title": "Hiring volume and recency",
+      "finding": "The 30-day search found 3 relevant postings.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "denominator_postings": 3,
+      "rationale": "Thin sample (3 unique posting(s); ≥15 needed for Medium, ≥50 for High). Fictional sample dataset."
+    },
+    {
+      "category": "compensation",
+      "title": "Salary disclosure rate",
+      "finding": "Employers disclosed pay in 100.0% of postings (3 of 3).",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "denominator_postings": 3,
+      "rationale": "Small sample (3 analyzed posting(s)). Fictional sample dataset."
+    },
+    {
+      "category": "compensation",
+      "title": "Annual compensation benchmark",
+      "finding": "Median annual pay was INR 1,200,000 across 3 comparable postings, and the middle 50% of annual pay ranged from INR 1,125,000 to INR 1,375,000.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "denominator_postings": 3,
+      "rationale": "Small comparable salary sample (3 INR postings; ≥10 needed for Medium, ≥25 for High). Fictional sample dataset."
+    },
+    {
+      "category": "skills",
+      "title": "Top requested skills",
+      "finding": "Leading skills included SQL, Excel, PostgreSQL.",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "denominator_postings": 3,
+      "rationale": "Skills appeared in 3/3 postings (100.0% coverage). The leading skill appeared in 3 postings. Fictional sample dataset."
+    }
+  ],
+  "recommendations": {
+    "recommended_title": "Data Analyst",
+    "title_rationale": "Use Data Analyst to align the listing with the observed job titles.",
+    "skills_to_highlight": [
+      "SQL",
+      "Excel",
+      "PostgreSQL",
+      "Power BI",
+      "Python"
+    ],
+    "skills_rationale": "Lead the job description with SQL if it is essential, and distinguish required skills from preferred experience in the job description.",
+    "salary_band": {
+      "available": true,
+      "currency": "INR",
+      "pay_period": "annual",
+      "low": 1125000.0,
+      "median": 1200000.0,
+      "high": 1375000.0,
+      "supporting_postings": 3,
+      "reason": "Verify the range with the hiring manager given the small pay sample."
+    }
+  },
+  "hiring_outlook": {
+    "label": "Favourable",
+    "reason": "The sample suggests limited observed competition based on 3 relevant postings in 30 days."
+  },
+  "run_notes": {
+    "proposed_plan": {
+      "titles": [
+        "Data Analyst",
+        "Business Analyst",
+        "Analytics Analyst",
+        "Data Analyst - MIS Reporting",
+        "Junior Data Analyst"
+      ],
+      "location": "Bangalore",
+      "country": null,
+      "max_days": 30,
+      "seniority": null,
+      "work_arrangement": null,
+      "preferred_currency": null
+    },
+    "approved_plan": null,
+    "approval_changes": [],
+    "automatic_expansions": [],
+    "clarifications": [],
+    "search_scope": "Titles: Data Analyst, Business Analyst, Analytics Analyst, Data Analyst - MIS Reporting, Junior Data Analyst; Location: Bangalore; Window: up to 30 days; Target: 200 unique postings.",
+    "search_expansions": [],
+    "postings_analyzed": 3,
+    "skill_extraction_method": "llm",
+    "data_gaps": [
+      "Fewer than 20 relevant postings. The outlook has limited supporting evidence.",
+      "Retrieved 3 unique posting(s), falling 197 short of the 200 target."
+    ],
+    "assumptions": [
+      "Salary ranges use the midpoint of the stated minimum and maximum.",
+      "Sample postings are fictional fixture records analyzed by the LLM without live Adzuna calls.",
+      "The model composed the brief from verified market facts. Salary quartiles use inclusive interpolation."
+    ]
+  },
+  "evidence_postings": [
+    {
+      "salary_calculation": {
+        "currency": "INR",
+        "period": "annual",
+        "period_source": "explicit",
+        "multiplier": 1.0,
+        "annual_amount": 1200000.0,
+        "comparable": true,
+        "included": true,
+        "exclusion_reason": null
+      },
+      "age_days": 2,
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "using SQL, Python, Tableau, Postgres"
+        },
+        {
+          "name": "Python",
+          "priority": "required",
+          "excerpt": "using SQL, Python, Tableau, Postgres"
+        },
+        {
+          "name": "Tableau",
+          "priority": "required",
+          "excerpt": "using SQL, Python, Tableau, Postgres"
+        },
+        {
+          "name": "PostgreSQL",
+          "priority": "required",
+          "excerpt": "using SQL, Python, Tableau, Postgres"
+        },
+        {
+          "name": "Excel",
+          "priority": "required",
+          "excerpt": "Postgres, and Excel."
+        }
+      ],
+      "source_id": "sample-da-1",
+      "title": "Data Analyst",
+      "employer": "Apex Analytics (Sample)",
+      "posted_at": "2026-12-12",
+      "source_url": "https://example.com/sample/da-1",
+      "salary_min": 1100000.0,
+      "salary_max": 1300000.0,
+      "salary_currency": "INR",
+      "original_period": null,
+      "original_currency": null,
+      "salary_period": "annual",
+      "salary_is_predicted": false,
+      "skills": [
+        "Excel",
+        "PostgreSQL",
+        "Python",
+        "SQL",
+        "Tableau"
+      ]
+    },
+    {
+      "salary_calculation": {
+        "currency": "INR",
+        "period": "annual",
+        "period_source": "explicit",
+        "multiplier": 1.0,
+        "annual_amount": 1550000.0,
+        "comparable": true,
+        "included": true,
+        "exclusion_reason": null
+      },
+      "age_days": 6,
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "unspecified",
+          "excerpt": "with SQL, Microsoft Excel, PostgreSQL"
+        },
+        {
+          "name": "Excel",
+          "priority": "unspecified",
+          "excerpt": "with SQL, Microsoft Excel, PostgreSQL"
+        },
+        {
+          "name": "PostgreSQL",
+          "priority": "unspecified",
+          "excerpt": "Microsoft Excel, PostgreSQL, and Power BI"
+        },
+        {
+          "name": "Power BI",
+          "priority": "unspecified",
+          "excerpt": "PostgreSQL, and Power BI."
+        }
+      ],
+      "source_id": "sample-da-2",
+      "title": "Senior Data Analyst",
+      "employer": "Apex Analytics (Sample)",
+      "posted_at": "2026-12-08",
+      "source_url": "https://example.com/sample/da-2",
+      "salary_min": 1400000.0,
+      "salary_max": 1700000.0,
+      "salary_currency": "INR",
+      "original_period": null,
+      "original_currency": null,
+      "salary_period": "annual",
+      "salary_is_predicted": false,
+      "skills": [
+        "Excel",
+        "PostgreSQL",
+        "Power BI",
+        "SQL"
+      ]
+    },
+    {
+      "salary_calculation": {
+        "currency": "INR",
+        "period": "annual",
+        "period_source": "explicit",
+        "multiplier": 1.0,
+        "annual_amount": 1050000.0,
+        "comparable": true,
+        "included": true,
+        "exclusion_reason": null
+      },
+      "age_days": 18,
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "unspecified",
+          "excerpt": "using SQL, Python, PowerBI, and A/B"
+        },
+        {
+          "name": "Python",
+          "priority": "unspecified",
+          "excerpt": "using SQL, Python, PowerBI, and A/B"
+        },
+        {
+          "name": "Power BI",
+          "priority": "unspecified",
+          "excerpt": "using SQL, Python, PowerBI, and A/B"
+        },
+        {
+          "name": "A/B Testing",
+          "priority": "unspecified",
+          "excerpt": "PowerBI, and A/B Testing."
+        }
+      ],
+      "source_id": "sample-da-3",
+      "title": "Product Data Analyst",
+      "employer": "Northstar Retail (Sample)",
+      "posted_at": "2026-11-26",
+      "source_url": "https://example.com/sample/da-3",
+      "salary_min": 950000.0,
+      "salary_max": 1150000.0,
+      "salary_currency": "INR",
+      "original_period": null,
+      "original_currency": null,
+      "salary_period": "annual",
+      "salary_is_predicted": false,
+      "skills": [
+        "A/B Testing",
+        "Power BI",
+        "Python",
+        "SQL"
+      ]
+    }
+  ]
+}

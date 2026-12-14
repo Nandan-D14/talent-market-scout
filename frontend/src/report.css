@@ -1,0 +1,360 @@
+/* The toolbar and section index stay outside the document's scroll area. */
+.artifact-pane { container: panel / inline-size; }
+.artifact-pane[data-expanded=true] {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  width: 100%;
+}
+#root:has(.artifact-pane[data-expanded=true]) :is(.topbar, .chat-pane) { display: none; }
+.artifact-toolbar { position: relative; z-index: 3; padding: .65rem 1.25rem; }
+.artifact-toolbar-actions { margin-left: auto; gap: .35rem; }
+.artifact-toolbar-actions button, .export-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  padding: .5rem .65rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: #46445f;
+  font-size: .8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.export-menu { position: relative; }
+.export-menu summary { background: #efecff; color: var(--accent-dark); }
+.export-menu summary::-webkit-details-marker { display: none; }
+.export-menu > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .4rem);
+  padding: .3rem;
+  display: grid;
+  background: white;
+  border-radius: .75rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 34px #17162b20;
+}
+.export-menu button { justify-content: start; }
+.artifact-tabs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow: auto; scrollbar-width: thin; }
+.artifact-tab { flex: none; max-width: 13rem; overflow-wrap: anywhere; }
+.report-nav {
+  display: flex;
+  flex: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-inline: 1.1rem;
+  gap: .95rem;
+  border-bottom: 1px solid var(--line);
+  background: #fcfbff;
+}
+.report-nav button {
+  position: relative;
+  color: #625f79;
+  font-size: .79rem;
+  padding: .72rem .25rem;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.report-nav [aria-current] { color: var(--accent-dark); border-bottom-color: var(--accent); }
+.report-nav button:focus-visible { outline-offset: -3px; }
+.report-nav select { display: none; }
+@container panel (max-width: 36rem) {
+  .report-nav button { display: none; }
+  .report-nav select {
+    display: block;
+    width: 100%;
+    padding: .55rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    border: 0;
+    background: transparent;
+  }
+}
+@container panel (max-width: 47rem) {
+  .artifact-toolbar { gap: .5rem; padding: .55rem .75rem; }
+  .artifact-tabs { order: 3; flex-basis: 100%; }
+  .report-nav { padding-inline: .6rem; gap: .7rem; }
+}
+@container panel (max-width: 30rem) {
+  .artifact-toolbar-actions :is(summary,button) > span { display: none; }
+  .artifact-toolbar-actions button, .export-menu summary { padding: .45rem; }
+  .artifact-toolbar-actions { gap: .12rem; }
+}
+.market-report {
+  --navy: #18223e;
+  --copy: #39445e;
+  --secondary: #606b82;
+  --hairline: #e0e4ef;
+  --space: clamp(1.3rem, 2.3cqi, 2rem);
+  padding: clamp(1.15rem, 3cqi, 3.2rem);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  font-size: .92rem;
+  line-height: 1.6;
+}
+.market-report :is(section,header):focus { outline: none; }
+.market-report :is(h2,h3,h4,figure) { margin: 0; }
+.market-report p { color: var(--copy); }
+.market-report button { color: inherit; }
+.market-report button:disabled { opacity: 1; }
+.report-kicker, .report-meta, .report-meta span, .market-report h3, .market-report figcaption,
+.report-metrics span, .report-finding summary { display: flex; align-items: center; }
+.report-kicker, .market-report h4 {
+  text-transform: uppercase;
+  font-size: .7rem;
+  font-weight: 800;
+  color: var(--secondary);
+  letter-spacing: .1em;
+}
+.report-kicker { gap: .7rem; color: var(--accent-dark); letter-spacing: .14em; flex-wrap: wrap; }
+.report-kicker::before { content: ''; width: 1.7rem; border-top: 3px solid var(--accent); }
+.report-kicker > span { color: var(--secondary); margin-left: auto; letter-spacing: .07em; }
+.market-report h2 {
+  font-size: clamp(1.95rem,3.5cqi,3.3rem);
+  line-height: 1.13;
+  letter-spacing: -.05em;
+  margin-block: .65rem;
+  text-wrap: balance;
+}
+.report-meta { flex-wrap: wrap; color: var(--secondary); font-weight: 600; font-size: .88rem; gap: .45rem 0; }
+.report-meta span { gap: .35rem; }
+.report-meta span + span { margin-left: .85rem; padding-left: .85rem; border-left: 1px solid var(--hairline); }
+.report-meta svg { color: var(--accent); flex: none; }
+.report-intro, .report-columns, .report-advice { display: grid; gap: var(--space); grid-template-columns: minmax(0,1fr); }
+.report-intro { margin-block: var(--space); align-items: start; }
+.market-report h4 { margin-bottom: .45rem; }
+.report-intro > div:first-child p { font-size: clamp(.98rem,1.3cqi,1.18rem); line-height: 1.68; text-wrap: pretty; }
+.report-outlook {
+  padding-left: 1.15rem;
+  border-left: 3px solid #c6b9ff;
+}
+.report-outlook strong { display: block; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.025em; }
+.report-outlook p, .report-advice p { font-size: .86rem; margin-top: .4rem; }
+.market-report :is([data-level="High"], [data-level="Favourable"]) { color: #05704e; }
+.market-report :is([data-level="Medium"], [data-level="Competitive"]) { color: #945606; }
+.market-report :is([data-level="Low"], [data-level="Hard to fill"]) { color: #aa2846; }
+.market-report .report-caveat { background: #f6f5fe; padding: .75rem .9rem; font-weight: 600; font-size: .84rem; margin: .65rem 0; }
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 1rem 0;
+  background: #f6f5fe;
+  padding: 1.2rem 0;
+  border-block: 1px solid #e9e5fd;
+}
+.report-metrics button {
+  display: grid;
+  gap: .25rem;
+  justify-content: start;
+  border-radius: 0;
+  background: none;
+  padding: 0 clamp(.7rem,1.7cqi,1.75rem);
+  text-align: left;
+  min-width: 0;
+  border: 0;
+}
+.report-metrics button:nth-child(even) { border-left: 1px solid #ddd9ef; }
+.report-metrics strong { font-size: clamp(1.25rem,2.25cqi,2.15rem); letter-spacing: -.045em; line-height: 1.25; }
+.report-metrics span { font-size: .78rem; font-weight: 600; color: #535674; gap: .25rem; }
+.report-metrics svg { color: var(--accent); flex: none; }
+.report-section { padding-block: var(--space); }
+.report-section + .report-section { border-top: 1px solid var(--hairline); }
+.market-report h3 {
+  gap: .85rem;
+  margin-bottom: 1.15rem;
+  font-size: clamp(1.2rem, 1.85cqi, 1.6rem);
+  line-height: 1.22;
+  letter-spacing: -.035em;
+}
+.market-report h3 span { color: var(--accent); letter-spacing: .055em; font-size: .79rem; font-weight: 800; }
+.market-report figcaption { justify-content: space-between; flex-wrap: wrap; gap: .25rem; font-size: .9rem; font-weight: 750; margin-bottom: .65rem; }
+.market-report figcaption span { color: var(--secondary); font-size: .74rem; font-weight: 550; }
+.report-columns > * { min-width: 0; }
+.market-report figure button, .market-report .disclosure-key {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: .25rem;
+  font-size: .83rem;
+  font-weight: 600;
+  text-align: left;
+  padding: .36rem 0;
+}
+.market-report figure button:hover:enabled { background: #f5f3ff; box-shadow: none; }
+.report-bars button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 6.25rem;
+  justify-content: stretch;
+  gap: .75rem;
+}
+.report-bars small { display: inline-block; color: var(--secondary); margin-right: .65rem; font-weight: 500; }
+.bar-track, .bar-track i { display: block; height: .55rem; background: #f0eef8; border-radius: .15rem; }
+.bar-track i { background: #795fee; }
+.report-bars button:nth-of-type(1) i { background: #5439c9; }
+.report-bars button span:last-child, .market-report .disclosure-key {
+  color: var(--secondary);
+  font-size: .78rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.report-bars b, .disclosure-key b { margin-right: auto; color: var(--navy); font-size: .86rem; }
+.market-report .report-footnote, .market-report .report-finding details p {
+  margin-top: .6rem;
+  font-size: .8rem;
+  color: var(--secondary);
+}
+.report-finding { margin-top: 1.15rem; }
+.report-finding > p { font-size: .91rem; }
+.report-finding summary {
+  width: fit-content;
+  gap: .3rem .65rem;
+  flex-wrap: wrap;
+  font-size: .76rem;
+  font-weight: 650;
+  margin-top: .38rem;
+  color: var(--secondary);
+}
+.market-report summary { cursor: pointer; }
+.report-finding summary span:first-child { font-weight: 800; }
+.report-finding summary::after, #report-evidence details:not(.tool-call,td details) > summary::after {
+  content: '';
+  width: .4rem;
+  height: .4rem;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.market-report details[open] > summary::after { rotate: 180deg; }
+.range-values { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); width: 100%; text-align: center; gap: .4rem; }
+.range-values span { font-size: clamp(.85rem, 1.45cqi, 1.25rem); font-weight: 750; letter-spacing: -.03em; }
+.range-values span:nth-child(2) { color: var(--accent-dark); }
+.range-values small { display: block; font-size: .72rem; color: var(--secondary); letter-spacing: .01em; }
+.report-range button { flex-direction: column; gap: 1.15rem; }
+.range-line { height: .4rem; width: 68%; background: #b5a4ff; position: relative; margin-bottom: .9rem; }
+.range-line::before, .range-line::after { content: ''; position: absolute; top: -.35rem; width: 2px; height: 1.1rem; background: #775ade; }
+.range-line::after { right: 0; }
+.range-line i { position: absolute; top: 50%; transform: translate(-50%, -50%); width: .9rem; height: .9rem; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 3px #fff; z-index: 1; }
+.disclosure-track { display: flex; border-radius: .2rem; margin: 1rem 0 .6rem; }
+.report-disclosure [data-kind="Disclosed"] { --segment: #583dd4; }
+.report-disclosure [data-kind="Predicted"] { --segment: #ae9cf4; }
+.report-disclosure [data-kind="Missing"] { --segment: #d9deed; }
+.market-report .disclosure-track button { padding: 0; border-radius: 0; height: .92rem; background: var(--segment); }
+.market-report .disclosure-track button:hover:enabled { background: var(--segment); filter: brightness(.85); }
+.market-report .disclosure-key { justify-content: start; padding: .18rem 0; }
+.disclosure-key i { width: .6rem; height: .6rem; background: var(--segment); border-radius: 2px; }
+.disclosure-key b { margin-left: auto; margin-right: 0; min-width: 3rem; }
+.coverage-value { font-size: 1.9rem; letter-spacing: -.04em; }
+.market-report .more-skills { padding: .4rem 0; color: var(--accent-dark); background: transparent; border: none; }
+.report-advice strong { font-size: 1.06rem; line-height: 1.45; letter-spacing: -.015em; }
+@container brief (min-width: 49rem) {
+  .report-intro { grid-template-columns: 1.85fr 1fr; gap: 4cqi; }
+  .report-metrics { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
+  .report-metrics button + button { border-left: 1px solid #ddd9ef; }
+  .report-columns { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4cqi; }
+  .skills-analysis { grid-template-columns: 1.55fr 1fr; }
+  .report-advice { grid-template-columns: .9fr 1fr 1.2fr; }
+}
+.print-method, .print-explanation { display: none; }
+#report-evidence details:not(td details) > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+  border-top: 1px solid var(--hairline);
+  padding: .95rem .25rem;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.report-method details > div, #report-evidence > details > div { margin-bottom: 1rem; font-size: .86rem; }
+.report-method ul { padding-left: 1.3rem; color: var(--copy); }
+.report-method li, .report-method p { margin-bottom: .35rem; }
+.evidence-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,9rem), 1fr)); gap: .5rem; }
+.evidence-filters label, .evidence-filters select {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--hairline);
+  padding: .55rem;
+  font-size: .78rem;
+  color: var(--navy);
+  border-radius: .5rem;
+}
+.evidence-filters input { width: 100%; min-width: 0; border: 0; font: inherit; color: var(--navy); }
+.evidence-pages { display: flex; flex-wrap: wrap; align-items: center; margin: .75rem 0; gap: .6rem; font-size: .8rem; }
+.evidence-pages span:first-child { margin-right: auto; }
+.evidence-pages button { font-size: .75rem; padding: .35rem .65rem; }
+.evidence-pages button:disabled { color: var(--secondary); background: #f5f6fa; }
+.evidence-explorer table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .8rem; text-align: left; }
+.evidence-explorer :is(th,td) { padding: .75rem .55rem; vertical-align: top; border-bottom: 1px solid var(--hairline); }
+.evidence-explorer th { background: #f5f5fc; }
+.evidence-explorer td span { display: block; color: var(--secondary); font-size: .76rem; margin-top: .2rem; }
+.evidence-explorer td a { font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+.evidence-explorer td a:hover { text-decoration: underline; }
+.evidence-explorer td p { margin: .5rem 0; }
+@container brief (max-width: 44rem) {
+  .evidence-explorer thead { display: none; }
+  .evidence-explorer :is(tbody, tr, td) { display: block; }
+  .evidence-explorer tr { padding: .7rem 0; border-top: 1px solid var(--hairline); }
+  .evidence-explorer td { border: 0; padding: .3rem 0; }
+  .evidence-explorer td::before { content: attr(data-label); display: block; font-weight: 750; margin-bottom: .2rem; }
+}
+@container brief (max-width: 27rem) {
+  .report-bars button { gap: .45rem; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) 5rem; }
+  .report-bars small { display: none; }
+  .report-kicker { font-size: .62rem; }
+  .report-meta span + span { padding-left: .45rem; margin-left: .45rem; }
+  .report-meta { font-size: .76rem; }
+  .range-values span { font-size: .76rem; }
+}
+
+@media print {
+  @page { size: auto; margin: 14mm 13mm; }
+  html:has(.market-report) { font-size: 10.5pt; background: white; }
+  body:has(.market-report) { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #root:has(.market-report) :is(.topbar, .chat-pane, .artifact-backdrop, .artifact-toolbar, .report-nav),
+  .market-report :is(.screen-only, .report-method details, .report-finding summary::after, .report-metrics svg),
+  .report-finding details > p, .skills-analysis .report-bars button:nth-of-type(n+9) { display: none !important; }
+  #root:has(.market-report), #root .workspace.has-artifact, #root .artifact-pane, #root .artifact-scroll {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    container-type: normal;
+    box-shadow: none;
+  }
+  .market-report { --space: 1rem; padding: 0; font-size: 10pt; line-height: 1.4; }
+  .market-report .report-metrics { padding: .85rem 0; }
+  .market-report .report-finding { margin-top: .8rem; }
+  .market-report .report-caveat { padding: .55rem .8rem; }
+  .market-report .report-bars button { padding: .28rem 0; }
+  .market-report h2 { font-size: 24pt; }
+  .market-report h3 { font-size: 14pt; break-after: avoid; margin-bottom: .8rem; }
+  .report-intro { grid-template-columns: 1.7fr 1fr; }
+  .report-intro > div:first-child p { font-size: 10pt; }
+  .report-metrics { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
+  .report-metrics strong { font-size: 13pt; }
+  .report-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .report-advice { grid-template-columns: .85fr 1.1fr 1.2fr; }
+  .report-bars button { gap: .4rem; grid-template-columns: 1.35fr 1fr 5.1rem; }
+  .report-bars small { display: none; }
+  .range-values span { font-size: .8rem; }
+  .report-finding summary::after { content: none; }
+  .report-method { break-inside: avoid; }
+  #report-evidence .report-method:nth-of-type(2) ul { display: none; }
+  .print-method, .report-finding .print-explanation { display: block; font-size: .79rem; margin-top: .55rem; }
+  .report-method h4 { break-after: avoid; margin-top: 1.2rem; }
+  .report-method ul { margin-block: .45rem; }
+  .market-report :is(header,figure,.report-finding,.report-advice,li,.report-columns) { break-inside: avoid; }
+  .market-report .report-section:not(#report-evidence) { break-inside: avoid; }
+}

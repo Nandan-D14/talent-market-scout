@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterable
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,6 +11,8 @@ SKILL_ALIASES: dict[str, str] = {
     "ab testing": "A/B Testing",
     "agile": "Agile",
     "ai": "AI",
+    "ai & machine learning": "Machine Learning",
+    "ai/ml": "Machine Learning",
     "airflow": "Apache Airflow",
     "amazon web services": "AWS",
     "apache airflow": "Apache Airflow",
@@ -21,6 +24,7 @@ SKILL_ALIASES: dict[str, str] = {
     "aws": "AWS",
     "azure": "Azure",
     "bash": "Bash",
+    "bi": "Business Intelligence",
     "c#": "C#",
     "c++": "C++",
     "ci cd": "CI/CD",
@@ -30,10 +34,18 @@ SKILL_ALIASES: dict[str, str] = {
     "civil3d": "Civil 3D",
     "cpp": "C++",
     "csharp": "C#",
+    "data analysis": "Data Analytics",
+    "data cleaning": "Data Cleaning",
+    "data cleansing": "Data Cleaning",
     "data modeling": "Data Modeling",
     "data modelling": "Data Modeling",
     "data visualization": "Data Visualization",
     "data viz": "Data Visualization",
+    "data warehouse": "Data Warehousing",
+    "data warehouses": "Data Warehousing",
+    "data warehousing": "Data Warehousing",
+    "database": "Databases",
+    "databases": "Databases",
     "dbt": "dbt",
     "django": "Django",
     "docker": "Docker",
@@ -87,6 +99,7 @@ SKILL_ALIASES: dict[str, str] = {
     "postgres sql": "PostgreSQL",
     "postgresql": "PostgreSQL",
     "power bi": "Power BI",
+    "power query": "Power Query",
     "powerbi": "Power BI",
     "project management": "Project Management",
     "psql": "PostgreSQL",
@@ -198,15 +211,49 @@ KEYWORD_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     for term in _KEYWORD_TERMS
 ]
 
-_TRIM_CHARS = " \t\r\n.,;:-•*\"'()[]{}"
+_OUTER_TRIM = " \t\r\n.,;:-•*\"'"
+_WRAPPER_PAIRS = (("(", ")"), ("[", "]"), ("{", "}"))
 _CODE_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+
+
+def _balanced_wrappers(text: str, left: str, right: str) -> bool:
+    depth = 0
+    for ch in text:
+        if ch == left:
+            depth += 1
+        elif ch == right:
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def _strip_outer_punctuation(raw: str) -> str:
+    cleaned = " ".join(raw.strip(_OUTER_TRIM).split())
+    changed = True
+    while changed and cleaned:
+        changed = False
+        for left, right in _WRAPPER_PAIRS:
+            if cleaned.startswith(left) and cleaned.endswith(right) and len(cleaned) > 2:
+                inner = " ".join(cleaned[1:-1].strip(_OUTER_TRIM).split())
+                if inner and _balanced_wrappers(inner, left, right):
+                    cleaned = inner
+                    changed = True
+    return cleaned
+
+
+class SkillEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=60)
+    priority: Literal["required", "preferred", "unspecified"] = "unspecified"
+    excerpt: str = Field(min_length=1, max_length=200)
 
 
 class PostingSkillsItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str | int
-    skills: list[str] = Field(default_factory=list, max_length=40)
+    skills: list[SkillEvidence | str] = Field(max_length=40)
 
 
 class BatchSkillExtraction(BaseModel):
@@ -218,7 +265,7 @@ class BatchSkillExtraction(BaseModel):
 def normalize_skill(raw: str) -> str | None:
     if not isinstance(raw, str):
         return None
-    cleaned = " ".join(raw.strip(_TRIM_CHARS).split())
+    cleaned = _strip_outer_punctuation(raw)
     if not cleaned or len(cleaned) > 60 or not any(ch.isalnum() for ch in cleaned):
         return None
     return SKILL_ALIASES.get(cleaned.casefold(), cleaned)
@@ -242,13 +289,43 @@ def extract_keyword_skills(title: str, description: str) -> list[str]:
     return dedupe_posting_skills(matched)
 
 
-def validate_batch_extraction(raw_json: str, expected_ids: set[str]) -> dict[str, list[str]]:
+def _norm_ws(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def support_for(skill: SkillEvidence | str, text: str) -> SkillEvidence:
+    name = normalize_skill(skill if isinstance(skill, str) else skill.name)
+    if not name:
+        raise ValueError("Invalid skill")
+    excerpt = text if isinstance(skill, str) else skill.excerpt
+    if _norm_ws(excerpt) not in _norm_ws(text):
+        raise ValueError("Skill excerpt is missing from posting")
+    aliases = [name, *(key for key, value in SKILL_ALIASES.items() if value == name)]
+    patterns = []
+    for alias in aliases:
+        prefix = r"(?<!\w)" if re.match(r"\w", alias) else ""
+        suffix = r"(?!\w)" if re.search(r"\w$", alias) else ""
+        patterns.append(f"{prefix}{re.escape(alias)}{suffix}")
+    match = re.search("|".join(patterns), excerpt, re.I)
+    if not match:
+        raise ValueError("Skill has no matching evidence")
+    if isinstance(skill, str):
+        return SkillEvidence(name=name, excerpt=match.group())
+    return skill.model_copy(update={"name": name})
+
+
+def validate_batch_extraction(
+    raw_json: str, expected_ids: set[str], *, sources: dict[str, str] | None = None,
+    evidence: dict[str, list[dict]] | None = None,
+    strict_evidence: bool = True,
+) -> dict[str, list[str]]:
     cleaned = _CODE_FENCE.sub("", raw_json.strip()).strip()
     parsed = BatchSkillExtraction.model_validate_json(cleaned)
 
     seen_ids: set[str] = set()
     duplicates: set[str] = set()
     unknown: set[str] = set()
+    evidence_errors: list[str] = []
     result: dict[str, list[str]] = {}
 
     for item in parsed.postings:
@@ -262,7 +339,23 @@ def validate_batch_extraction(raw_json: str, expected_ids: set[str]) -> dict[str
             duplicates.add(posting_id)
             continue
         seen_ids.add(posting_id)
-        result[posting_id] = dedupe_posting_skills(item.skills)
+        if sources is None:
+            result[posting_id] = dedupe_posting_skills(
+                skill if isinstance(skill, str) else skill.name for skill in item.skills
+            )
+            continue
+        verified = {}
+        for skill in item.skills:
+            try:
+                claim = support_for(skill, sources[posting_id])
+            except ValueError as exc:
+                skill_label = skill if isinstance(skill, str) else skill.name
+                evidence_errors.append(f"{exc} (posting {posting_id}, skill {skill_label!r})")
+                continue
+            verified.setdefault(claim.name.casefold(), claim)
+        result[posting_id] = dedupe_posting_skills(claim.name for claim in verified.values())
+        if evidence is not None:
+            evidence[posting_id] = [claim.model_dump() for claim in verified.values()]
 
     if unknown:
         raise ValueError(f"Unknown posting IDs returned: {', '.join(sorted(unknown)[:5])}")
@@ -271,4 +364,6 @@ def validate_batch_extraction(raw_json: str, expected_ids: set[str]) -> dict[str
     missing = expected_ids - seen_ids
     if missing:
         raise ValueError(f"Missing posting IDs: {', '.join(sorted(missing)[:5])}")
+    if strict_evidence and evidence_errors:
+        raise ValueError("; ".join(evidence_errors[:6]))
     return result

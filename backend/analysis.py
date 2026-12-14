@@ -13,13 +13,16 @@ from backend.brief import (
     HiringOutlook,
     Insight,
     JobPosting,
+    MarketBrief,
     PostingSource,
     RecencyMetrics,
     Recommendations,
     SalaryBandRecommendation,
     SalaryPeriod,
+    SalaryCalculation,
     SkillCount,
     SkillExtractionMethod,
+    WorkArrangement,
     format_amount,
     format_percent,
 )
@@ -39,9 +42,14 @@ _DAILY_CUE = re.compile(r"(?:\bper\s+day\b|/\s*day\b|\bdaily\s+rate\b)", re.IGNO
 _WEEKLY_CUE = re.compile(r"(?:\bper\s+week\b|/\s*(?:wk|week)\b|\bweekly\b)", re.IGNORECASE)
 _MONTHLY_CUE = re.compile(r"(?:\bper\s+month\b|/\s*(?:mo|month)\b|\bmonthly\b)", re.IGNORECASE)
 _ANNUAL_CUE = re.compile(r"(?:\bper\s+year\b|\bper\s+annum\b|/\s*(?:yr|year)\b|\bannual(?:ly)?\b|\bp\.?\s*a\.?\b)", re.IGNORECASE)
+_ARRANGEMENT_CUES: dict[WorkArrangement, re.Pattern[str]] = {
+    "remote": re.compile(r"\b(?:remote|work\s+from\s+home|wfh|distributed|telecommute)\b", re.IGNORECASE),
+    "hybrid": re.compile(r"\bhybrid\b", re.IGNORECASE),
+    "onsite": re.compile(r"\b(?:on[- ]?site|in[- ]?office|in[- ]?person)\b", re.IGNORECASE),
+}
 
 
-def _parse_iso_date(raw: str | None) -> date | None:
+def parse_posting_date(raw: str | None) -> date | None:
     if not raw:
         return None
     try:
@@ -56,6 +64,8 @@ def compute_demand_metrics(
     source: PostingSource,
     target_postings: int,
     analysis_window_days: int,
+    api_reported_count: int | None = None,
+    work_arrangement: WorkArrangement | None = None,
     today: date | None = None,
 ) -> DemandMetrics:
     ref_date = today or datetime.now(UTC).date()
@@ -66,13 +76,18 @@ def compute_demand_metrics(
     last_30_days = 0
     older_than_30_days = 0
     parsed_dates: list[date] = []
+    arrangement_cue = _ARRANGEMENT_CUES.get(work_arrangement) if work_arrangement else None
+    arrangement_matches = 0 if arrangement_cue else None
 
     employer_counts: Counter[str] = Counter()
     employer_labels: dict[str, Counter[str]] = defaultdict(Counter)
     known_employer_count = 0
 
     for posting in postings:
-        posted_date = _parse_iso_date(posting.posted_at)
+        if arrangement_cue is not None and arrangement_cue.search(f"{posting.title}\n{posting.description}"):
+            assert arrangement_matches is not None
+            arrangement_matches += 1
+        posted_date = parse_posting_date(posting.posted_at)
         if posted_date is not None:
             dated_postings += 1
             parsed_dates.append(posted_date)
@@ -127,6 +142,8 @@ def compute_demand_metrics(
         posting_count=posting_count,
         target_postings=target_postings,
         posting_shortfall=max(0, target_postings - posting_count),
+        api_reported_count=api_reported_count,
+        work_arrangement_matches=arrangement_matches,
         source=source,
         analysis_window_days=analysis_window_days,
         recency=recency,
@@ -136,127 +153,120 @@ def compute_demand_metrics(
     )
 
 
-def _infer_salary_period(raw_amount: float, posting: JobPosting) -> tuple[SalaryPeriod | None, bool]:
-    if posting.salary_period is not None:
-        return posting.salary_period, False
+def _normalize_pay(posting: JobPosting, default_currency: str | None) -> SalaryCalculation:
+    low, high = posting.salary_min, posting.salary_max
+    row = SalaryCalculation(currency=(posting.salary_currency or default_currency or "").strip().upper() or None)
+    if posting.salary_period:
+        row.period, row.period_source = posting.salary_period, "explicit"
+    if low is None and high is None:
+        row.exclusion_reason = "No pay listed"
+    elif posting.salary_is_predicted:
+        row.exclusion_reason = "Predicted pay"
+    elif ((low is not None and low <= 0) or (high is not None and high <= 0)
+          or (low is not None and high is not None and low > high)):
+        row.exclusion_reason = "Invalid salary bounds"
+    elif not row.currency:
+        row.exclusion_reason = "Unknown currency"
+    if row.exclusion_reason:
+        return row
 
-    text = f"{posting.title}\n{posting.description}"
-    if not _ANNUAL_CUE.search(text):
-        monthly = _MONTHLY_CUE.search(text)
-        weekly = _WEEKLY_CUE.search(text)
-        if monthly and weekly:
-            return None, False
-        if monthly:
-            return "monthly", False
-        if weekly:
-            return "weekly", False
-
-    if raw_amount < 1000:
-        if _HOURLY_CUE.search(text):
-            return "hourly", False
-        if _DAILY_CUE.search(text) and raw_amount >= 50:
-            return "daily", False
-        return None, False
-
-    return "annual", True
+    amount = (low + high) / 2 if low is not None and high is not None else (low or high)
+    assert amount is not None
+    if row.period is None and not posting.original_period:
+        text = f"{posting.title} {posting.description}"
+        cues: dict[SalaryPeriod, re.Pattern[str]] = {
+            "annual": _ANNUAL_CUE, "monthly": _MONTHLY_CUE, "weekly": _WEEKLY_CUE,
+            "daily": _DAILY_CUE, "hourly": _HOURLY_CUE,
+        }
+        matches = [name for name, pattern in cues.items() if pattern.search(text)]
+        if len(matches) == 1:
+            period = matches[0]
+            # A mention of "monthly reporting" or "40 hours per week" alone
+            # cannot establish a subannual pay rate.
+            cue_near_pay = any(
+                re.search(r"(?:\b(?:pay|paid|paying|rate|salary|wage|compensation)\b|[$€£₹]|\d[\d,.]*\s*$)",
+                          text[max(0, m.start() - 25):m.start()], re.I)
+                or re.match(r"\s*(?:pay|rate|salary|wage|compensation|[$€£₹]|\d)", text[m.end():], re.I)
+                for m in cues[period].finditer(text)
+            )
+            if (period == "annual" or (cue_near_pay and (
+                    (period == "hourly" and amount < 1000) or (period == "daily" and 50 <= amount < 1000)
+                    or period in ("weekly", "monthly")))):
+                row.period, row.period_source = period, "inferred"
+        elif not matches and amount >= 1000:
+            row.period, row.period_source = "annual", "assumed"
+    if row.period is None:
+        row.exclusion_reason = "Unclear or conflicting pay period"
+        return row
+    row.multiplier = PERIOD_MULTIPLIERS[row.period]
+    row.annual_amount = amount * row.multiplier
+    return row
 
 
 def compute_compensation_metrics(
-    postings: list[JobPosting],
-    *,
-    default_currency: str | None = None,
+    postings: list[JobPosting], *, default_currency: str | None = None, preferred_currency: str | None = None,
+    evidence: dict[str, SalaryCalculation] | None = None,
 ) -> CompensationMetrics:
+    preferred = (preferred_currency or "").strip().upper() or None
     analyzed = len(postings)
-    disclosed_count = 0
-    predicted_excluded = 0
-    excluded_incomparable = 0
-    invalid_bounds_excluded = 0
-    missing_currency_excluded = 0
-    ambiguous_period_excluded = 0
+    records = [_normalize_pay(posting, default_currency) for posting in postings]
+    if evidence is not None:
+        evidence.update((posting.source_id, row) for posting, row in zip(postings, records))
+    excluded = Counter(row.exclusion_reason for row in records)
+    predicted_excluded = excluded["Predicted pay"]
+    disclosed_count = analyzed - predicted_excluded - excluded["No pay listed"]
+    invalid_bounds_excluded = excluded["Invalid salary bounds"]
+    missing_currency_excluded = excluded["Unknown currency"]
+    ambiguous_period_excluded = excluded["Unclear or conflicting pay period"]
+    excluded_incomparable = invalid_bounds_excluded + missing_currency_excluded + ambiguous_period_excluded
+    candidates: dict[str, list[SalaryCalculation]] = defaultdict(list)
+    for row in records:
+        if row.currency and row.annual_amount is not None:
+            candidates[row.currency].append(row)
 
-    candidates: dict[str, list[dict[str, object]]] = defaultdict(list)
+    preferred_applied = bool(preferred and preferred in candidates)
+    preferred_missing = bool(preferred and candidates and not preferred_applied)
+    selected_currency = preferred if preferred_applied else min(
+        candidates, key=lambda code: (-len(candidates[code]), code != default_currency, code), default=None,
+    )
+    selected_records = candidates[selected_currency] if selected_currency else []
+    excluded_currencies = {code: len(group) for code, group in sorted(candidates.items()) if code != selected_currency}
+    excluded_incomparable += sum(excluded_currencies.values())
 
-    for posting in postings:
-        has_min = posting.salary_min is not None
-        has_max = posting.salary_max is not None
-        if not has_min and not has_max:
+    for row in records:
+        if row.annual_amount is None:
             continue
-        if posting.salary_is_predicted:
-            predicted_excluded += 1
+        if row.currency != selected_currency:
+            row.exclusion_reason = f"Outside the {selected_currency} benchmark"
             continue
-
-        disclosed_count += 1
-        s_min = posting.salary_min
-        s_max = posting.salary_max
-
-        if (s_min is not None and s_min <= 0) or (s_max is not None and s_max <= 0):
-            excluded_incomparable += 1
-            invalid_bounds_excluded += 1
-            continue
-        if s_min is not None and s_max is not None and s_min > s_max:
-            excluded_incomparable += 1
-            invalid_bounds_excluded += 1
-            continue
-
-        if s_min is not None and s_max is not None:
-            raw_amount = (s_min + s_max) / 2.0
-            used_midpoint = s_min != s_max
-            used_single_bound = False
-        else:
-            raw_amount = s_min if s_min is not None else s_max
-            assert raw_amount is not None
-            used_midpoint = False
-            used_single_bound = True
-
-        currency = (posting.salary_currency or default_currency or "").strip().upper() or None
-        if not currency:
-            excluded_incomparable += 1
-            missing_currency_excluded += 1
-            continue
-
-        period, assumed_default_annual = _infer_salary_period(raw_amount, posting)
-        if period is None:
-            excluded_incomparable += 1
-            ambiguous_period_excluded += 1
-            continue
-
-        annualized = raw_amount * PERIOD_MULTIPLIERS[period]
-        candidates[currency].append({
-            "annualized": annualized,
-            "period": period,
-            "used_midpoint": used_midpoint,
-            "used_single_bound": used_single_bound,
-            "assumed_default_annual": assumed_default_annual,
-        })
-
-    selected_currency: str | None = None
-    selected_records: list[dict[str, object]] = []
-    excluded_currencies: dict[str, int] = {}
-
-    if candidates:
-        ranked_currencies = sorted(
-            candidates.items(),
-            key=lambda item: (-len(item[1]), 0 if item[0] == default_currency else 1, item[0]),
-        )
-        selected_currency, selected_records = ranked_currencies[0]
-        for other_currency, records in ranked_currencies[1:]:
-            excluded_incomparable += len(records)
-            excluded_currencies[other_currency] = len(records)
-
+        row.comparable = True
+        row.included = len(selected_records) >= MIN_COMPARABLE_SALARIES
+        if not row.included:
+            row.exclusion_reason = "Fewer than three comparable salaries"
+    selected = [post for post, row in zip(postings, records) if row.comparable]
     assumptions: list[str] = []
-    if any(r["used_midpoint"] for r in selected_records):
+    if preferred_applied and selected_currency:
+        assumptions.append(
+            f"Prioritized requested preferred currency ({selected_currency}) for comparable salary estimates."
+        )
+    if preferred_missing and preferred and selected_currency:
+        assumptions.append(
+            f"Preferred currency ({preferred}) had no disclosed postings; reported observed {selected_currency} "
+            "salaries without applying unverified FX conversion."
+        )
+    if any(p.salary_min and p.salary_max and p.salary_min != p.salary_max for p in selected):
         assumptions.append("Salary ranges use the midpoint of the stated minimum and maximum.")
-    if any(r["used_single_bound"] for r in selected_records):
+    if any(p.salary_min is None or p.salary_max is None for p in selected):
         assumptions.append("Single-bound disclosures use the stated minimum or maximum.")
-    if any(r["period"] == "hourly" for r in selected_records):
+    if any(r.period == "hourly" for r in selected_records):
         assumptions.append("Hourly pay converted to annual at 2,080 hours/year (40 hours/week × 52 weeks).")
-    if any(r["period"] == "daily" for r in selected_records):
+    if any(r.period == "daily" for r in selected_records):
         assumptions.append("Daily pay converted to annual at 260 workdays/year (5 days/week × 52 weeks).")
-    if any(r["period"] == "weekly" for r in selected_records):
+    if any(r.period == "weekly" for r in selected_records):
         assumptions.append("Weekly pay converted to annual at 52 weeks/year.")
-    if any(r["period"] == "monthly" for r in selected_records):
+    if any(r.period == "monthly" for r in selected_records):
         assumptions.append("Monthly pay converted to annual at 12 months/year.")
-    if any(r["assumed_default_annual"] for r in selected_records):
+    if any(r.period_source == "assumed" for r in selected_records):
         assumptions.append("Structured salary fields without an explicit pay period were treated as annual.")
     if predicted_excluded > 0:
         assumptions.append(
@@ -269,7 +279,7 @@ def compute_compensation_metrics(
         )
     if ambiguous_period_excluded > 0:
         assumptions.append(
-            f"Excluded {ambiguous_period_excluded} sub-annual salary disclosure(s) lacking a clear pay period."
+            f"Excluded {ambiguous_period_excluded} salary disclosure(s) with an unclear or conflicting pay period."
         )
     if invalid_bounds_excluded > 0:
         assumptions.append(
@@ -280,12 +290,16 @@ def compute_compensation_metrics(
             f"Excluded {missing_currency_excluded} salary disclosure(s) with unknown currency."
         )
 
-    values = [float(r["annualized"]) for r in selected_records]
+    values = [r.annual_amount for r in selected_records if r.annual_amount is not None]
     comparable_count = len(values)
     disclosure_rate = round(disclosed_count / analyzed, 4) if analyzed > 0 else 0.0
 
     if comparable_count >= MIN_COMPARABLE_SALARIES:
         q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+        spread = q3 - q1
+        extreme = sum(value < q1 - 3 * spread or value > q3 + 3 * spread for value in values)
+        if extreme:
+            assumptions.append(f"Retained {extreme} unusually distant salary observation(s) beyond the outer IQR fences.")
         return CompensationMetrics(
             analyzed_postings=analyzed,
             disclosed_count=disclosed_count,
@@ -370,7 +384,7 @@ def merge_skill_counts(
         normalized_by_posting[source_id] = unique_skills
         counts.update(unique_skills)
 
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0].casefold()))
     skill_counts = [
         SkillCount(
             skill=skill,
@@ -432,6 +446,11 @@ def build_insights(
             f"Found {n:,} unique relevant postings over the last {demand.analysis_window_days} days "
             f"({recency_part}) across {demand.unique_employer_count} known employer(s){employer_part}."
         )
+        if demand.api_reported_count is not None:
+            demand_finding += (
+                f" Adzuna reported up to {demand.api_reported_count:,} unfiltered matches before "
+                "title-relevance filtering and deduplication."
+            )
     insights.append(Insight(
         category="demand",
         title="Hiring volume and recency",
@@ -515,27 +534,17 @@ def build_insights(
 
     # 4. Skills insight
     skill_cov = (postings_with_skills / n) if n else 0.0
-    used_fallback = skill_method in {"keyword_fallback", "mixed", "keyword_sample"}
-    if n >= 30 and skill_cov >= 0.6 and not used_fallback and top_skills:
-        skill_conf: ConfidenceLevel = "High"
-        skill_rationale = f"LLM extraction matched skills in {postings_with_skills}/{n} postings."
-    elif n >= 10 and top_skills:
+    leader_count = top_skills[0].count if top_skills else 0
+    skill_conf: ConfidenceLevel = "Low"
+    if n >= 30 and skill_cov >= 0.60 and leader_count >= 10:
+        skill_conf = "High"
+    elif n >= 10 and skill_cov >= 0.25 and leader_count >= 3:
         skill_conf = "Medium"
-        reasons = []
-        if n < 30:
-            reasons.append(f"moderate sample ({n} postings)")
-        if used_fallback:
-            reasons.append(f"keyword extraction used ({skill_method})")
-        if skill_cov < 0.6:
-            reasons.append(f"skill coverage {format_percent(skill_cov)}")
-        skill_rationale = "Medium confidence: " + "; ".join(reasons) + "."
-    else:
-        skill_conf = "Low"
-        skill_rationale = (
-            "No skills identified in the retrieved descriptions."
-            if not top_skills
-            else f"Thin sample ({n} posting(s); ≥10 needed for Medium, ≥30 for High)."
-        )
+    skill_rationale = (
+        f"Skills appeared in {postings_with_skills}/{n} postings ({format_percent(skill_cov)} coverage). "
+        f"The leading skill appeared in {leader_count} postings."
+        if leader_count else "No skills identified in the retrieved descriptions."
+    )
 
     if top_skills:
         leaders = ", ".join(f"{item.skill} ({item.count}/{n})" for item in top_skills[:3])
@@ -552,6 +561,11 @@ def build_insights(
         rationale=skill_rationale + sample_caveat,
     ))
 
+    if has_search_error:
+        for insight in insights:
+            if insight.confidence == "High":
+                insight.confidence = "Medium"
+                insight.rationale += " Partial search results limit confidence to Medium."
     return insights
 
 
@@ -560,10 +574,12 @@ def build_recommendations(
     search_attempts: list[dict],
     top_skills: list[SkillCount],
     compensation: CompensationMetrics,
+    *, title_matches: dict[str, str] | None = None,
 ) -> Recommendations:
-    title_hits: Counter[str] = Counter()
-    for attempt in search_attempts:
-        title_hits[str(attempt["title_query"])] += int(attempt["new_relevant_postings"])
+    title_hits = Counter(title_matches.values()) if title_matches is not None else Counter()
+    if title_matches is None:  # Legacy callers only have per-query counts.
+        for attempt in search_attempts:
+            title_hits[str(attempt["title_query"])] += int(attempt["new_relevant_postings"])
 
     if title_hits and any(count > 0 for count in title_hits.values()):
         order = {title: index for index, title in enumerate(planned_titles)}
@@ -616,16 +632,34 @@ def build_recommendations(
     )
 
 
+def can_use_recency(demand: DemandMetrics) -> bool:
+    return (demand.analysis_window_days > 30 and demand.posting_count > 0
+            and demand.recency.dated_postings * 10 >= 7 * demand.posting_count)
+
+
+def permitted_outlooks(demand: DemandMetrics, partial: bool = False) -> list[str]:
+    n = demand.posting_count
+    if n == 0:
+        return ["Favourable"]
+    if n < 50:
+        return ["Favourable", "Competitive"]
+    recent = (can_use_recency(demand) and demand.unique_employer_count >= 10
+              and demand.recency.last_30_days * 5 >= demand.recency.dated_postings * 3)
+    if not partial and (n >= 100 or recent):
+        return ["Competitive", "Hard to fill"]
+    return ["Competitive"]
+
+
 def build_hiring_outlook(demand: DemandMetrics, top_skills: list[SkillCount]) -> HiringOutlook:
     n = demand.posting_count
-    share_30 = demand.recency.share_last_30_days or 0.0
+    allowed = permitted_outlooks(demand)
     employers = demand.unique_employer_count
     employer_note = "Employer names were unavailable."
     if employers:
         noun = "employer" if employers == 1 else "employers"
         employer_note = f"The sample identifies {employers:,} distinct {noun}."
 
-    if n >= 100 or (n >= 50 and share_30 >= 0.6 and employers >= 10):
+    if "Hard to fill" in allowed:
         return HiringOutlook(
             label="Hard to fill",
             reason=(
@@ -667,8 +701,9 @@ def build_fallback_summary(
 ) -> str:
     n = demand.posting_count
     if demand.source == "adzuna":
+        unit = "posting" if n == 1 else "postings"
         s1 = (
-            f"Adzuna returned {n:,} unique relevant posting(s) for {role} in {location} "
+            f"Adzuna returned {n:,} unique relevant {unit} for {role} in {location} "
             f"over the last {demand.analysis_window_days} days."
         )
     elif n > 0:
@@ -677,7 +712,7 @@ def build_fallback_summary(
             f"(last {demand.analysis_window_days} days)."
         )
     else:
-        return f"No sample postings are available for {role} in {location}."
+        return f"No sample postings are available for {role} in {location}. There is insufficient evidence for a market assessment."
 
     if n == 0:
         return (
@@ -687,13 +722,13 @@ def build_fallback_summary(
     parts = [s1]
     if top_skills:
         leaders = ", ".join(item.skill for item in top_skills[:3])
-        parts.append(f"Top requested skills include {leaders}.")
+        parts.append(f"Leading skills included {leaders}." if len(top_skills) > 1 else f"The leading skill was {leaders}.")
 
     if compensation.median is not None and compensation.p25 is not None and compensation.p75 is not None:
         parts.append(
             f"Employer-disclosed pay appeared in {format_percent(compensation.disclosure_rate)} of postings, "
             f"with an annual median of {format_amount(compensation.median, compensation.currency)} "
-            f"(n={compensation.comparable_count}) and a {outlook.label.lower()} directional outlook."
+            f"(n={compensation.comparable_count}) and a directional outlook of “{outlook.label}”."
         )
     else:
         parts.append(
@@ -702,3 +737,36 @@ def build_fallback_summary(
             f"and the directional outlook is {outlook.label.lower()}."
         )
     return " ".join(parts)
+
+
+def interpretation_options(brief: MarketBrief) -> dict[str, dict[str, str]]:
+    """Offer only statements supported by the current aggregate evidence."""
+    demand = brief.demand
+    pay = brief.compensation
+    recs = brief.recommendations
+    demand_options = {"volume": f"the directional outlook is {brief.hiring_outlook.label.lower()}"}
+    if demand.unique_employer_count == 1:
+        demand_options["employers"] = "one employer was identified"
+    elif demand.unique_employer_count:
+        demand_options["employers"] = f"{demand.unique_employer_count} distinct employers were identified"
+    if demand.recency.share_last_30_days is not None and brief.analysis_window_days > 30:
+        demand_options["recency"] = f"{format_percent(demand.recency.share_last_30_days)} of dated listings appeared in the last 30 days"
+    pay_options = {"disclosure": f"Employers disclosed pay in {format_percent(pay.disclosure_rate)} of postings"}
+    priorities = {"title": f"Use {recs.recommended_title} as the advertised title"}
+    if recs.salary_band.available:
+        median = format_amount(pay.median, pay.currency)
+        low = format_amount(pay.p25, pay.currency)
+        high = format_amount(pay.p75, pay.currency)
+        pay_options["median"] = f"Median annual pay was {median} across {pay.comparable_count} comparable postings"
+        pay_options["range"] = f"The middle half of annual pay ranged from {low} to {high} across {pay.comparable_count} comparable postings"
+        if pay.comparable_count >= 10:
+            priorities["pay"] = "Check the proposed pay band against the observed middle 50% before publishing"
+    skills = {"insufficient": "the sample gives too little evidence to rank skills"}
+    if brief.top_skills:
+        first = brief.top_skills[0]
+        unit = "posting" if first.count == 1 else "postings"
+        skills = {"leader": f"{first.skill} appeared in {first.count} {unit}"}
+        if len(brief.top_skills) > 1:
+            skills["cluster"] = "the leading skills included " + ", ".join(s.skill for s in brief.top_skills[:3])
+        priorities["skills"] = f"Highlight {first.skill} early in the job description"
+    return {"demand": demand_options, "compensation": pay_options, "skills": skills, "priority": priorities}

@@ -1,15 +1,39 @@
 """Validated market brief schemas and deterministic Markdown rendering."""
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+
+from backend.skills import SkillEvidence
 
 PostingSource = Literal["sample", "adzuna"]
+WorkArrangement = Literal["remote", "hybrid", "onsite"]
 SalaryPeriod = Literal["annual", "monthly", "weekly", "daily", "hourly"]
 ConfidenceLevel = Literal["High", "Medium", "Low"]
 OutlookLabel = Literal["Favourable", "Competitive", "Hard to fill"]
 SkillExtractionMethod = Literal["llm", "keyword_fallback", "mixed", "keyword_sample", "none"]
+MAX_MARKDOWN_SKILLS = 20
+
+
+def public_posting_url(raw: str) -> str | None:
+    """Adzuna includes the application's ID in the tracking source on redirect links."""
+    try:
+        url = urlsplit(raw.strip())
+        if url.scheme not in {"http", "https"} or not url.hostname or url.username is not None:
+            return None
+    except ValueError:
+        return None
+    query = [
+        (key, value) for key, value in parse_qsl(url.query, keep_blank_values=True)
+        if not key.casefold().startswith("utm_")
+        and key.casefold() not in {"app_id", "app_key", "api_key", "gclid", "fbclid"}
+    ]
+    return url._replace(query=urlencode(query)).geturl()
+
+
+PostingUrl = Annotated[str, AfterValidator(public_posting_url)] | None
 
 
 class JobPosting(BaseModel):
@@ -18,23 +42,42 @@ class JobPosting(BaseModel):
     employer: str | None = None
     posted_at: str | None = None
     description: str = ""
-    source_url: str | None = None
+    source_url: PostingUrl = None
     salary_min: float | None = None
     salary_max: float | None = None
     salary_currency: str | None = None
+    original_period: str | None = None
+    original_currency: str | None = None
     salary_period: SalaryPeriod | None = None
     salary_is_predicted: bool = False
 
 
+class SalaryCalculation(BaseModel):
+    currency: str | None = None
+    period: SalaryPeriod | None = None
+    period_source: Literal["explicit", "inferred", "assumed"] | None = None
+    multiplier: float | None = None
+    annual_amount: float | None = None
+    comparable: bool = False
+    included: bool = False
+    exclusion_reason: str | None = None
+
+
 class PostingEvidence(BaseModel):
+    salary_calculation: SalaryCalculation | None = None
+    age_days: int | None = None
+    matched_title: str | None = None
+    skill_evidence: list[SkillEvidence] = Field(default_factory=list)
     source_id: str
     title: str
     employer: str | None = None
     posted_at: str | None = None
-    source_url: str | None = None
+    source_url: PostingUrl = None
     salary_min: float | None = None
     salary_max: float | None = None
     salary_currency: str | None = None
+    original_period: str | None = None
+    original_currency: str | None = None
     salary_period: SalaryPeriod | None = None
     salary_is_predicted: bool = False
     skills: list[str] = Field(default_factory=list)
@@ -62,6 +105,8 @@ class DemandMetrics(BaseModel):
     posting_count: int
     target_postings: int
     posting_shortfall: int
+    api_reported_count: int | None = None
+    work_arrangement_matches: int | None = None
     source: PostingSource
     analysis_window_days: int
     recency: RecencyMetrics
@@ -134,7 +179,21 @@ class ClarificationRecord(BaseModel):
     answer: str
 
 
+class PlanSnapshot(BaseModel):
+    titles: list[str]
+    location: str
+    country: str | None = None
+    max_days: int
+    seniority: str | None = None
+    work_arrangement: WorkArrangement | None = None
+    preferred_currency: str | None = None
+
+
 class RunNotes(BaseModel):
+    proposed_plan: PlanSnapshot | None = None
+    approved_plan: PlanSnapshot | None = None
+    approval_changes: list[str] = Field(default_factory=list)
+    automatic_expansions: list[str] = Field(default_factory=list)
     clarifications: list[ClarificationRecord] = Field(default_factory=list)
     search_scope: str
     search_expansions: list[str] = Field(default_factory=list)
@@ -145,8 +204,13 @@ class RunNotes(BaseModel):
 
 
 class MarketBrief(BaseModel):
+    generated_at: str | None = None
+    country: str | None = None
     role: str
     location: str
+    seniority: str | None = None
+    work_arrangement: WorkArrangement | None = None
+    preferred_currency: str | None = None
     source: PostingSource = "sample"
     posting_count: int
     posting_shortfall: int
@@ -170,7 +234,7 @@ def _cell(value: str) -> str:
 
 def format_amount(amount: float, currency: str | None) -> str:
     prefix = f"{currency} " if currency else ""
-    return f"{prefix}{amount:,.0f}"
+    return prefix + f"{amount:,.2f}".rstrip("0").rstrip(".")
 
 
 def format_percent(share: float) -> str:
@@ -191,6 +255,31 @@ def render_markdown(brief: MarketBrief) -> str:
         f"- **Source:** {source_label}",
         f"- **Analysis Window:** Last {brief.analysis_window_days} days",
         f"- **Unique Postings Analyzed:** {brief.posting_count:,} (target: {brief.demand.target_postings:,})",
+    ]
+    if brief.generated_at:
+        lines.append(f"- **Generated:** {brief.generated_at[:10]} UTC")
+    if brief.country:
+        lines.append(f"- **Country:** {brief.country.upper()}")
+    if brief.posting_count < 20 and brief.generated_at:
+        lines.append("- **Limited evidence.** " + ("Hiring difficulty cannot be established from zero postings."
+                                               if not brief.posting_count else "Treat the outlook as directional."))
+    if brief.demand.api_reported_count is not None:
+        lines.append(
+            f"- **Adzuna Broader Query Total (unfiltered):** {brief.demand.api_reported_count:,} "
+            "(distinct from the deduplicated relevant sample analyzed)"
+        )
+    if brief.seniority:
+        lines.append(f"- **Seniority Focus:** {brief.seniority}")
+    if brief.work_arrangement:
+        match_note = (
+            f" ({brief.demand.work_arrangement_matches:,}/{brief.posting_count:,} postings mention it)"
+            if brief.demand.work_arrangement_matches is not None and brief.posting_count > 0
+            else ""
+        )
+        lines.append(f"- **Work Arrangement Preference:** {brief.work_arrangement}{match_note}")
+    if brief.preferred_currency:
+        lines.append(f"- **Preferred Currency:** {brief.preferred_currency}")
+    lines.extend([
         f"- **Hiring Outlook:** **{brief.hiring_outlook.label}** — {brief.hiring_outlook.reason}",
         "",
         "## Executive Summary",
@@ -199,7 +288,7 @@ def render_markdown(brief: MarketBrief) -> str:
         "",
         "## Key Insights",
         "",
-    ]
+    ])
 
     for insight in brief.insights:
         lines.append(
@@ -211,10 +300,19 @@ def render_markdown(brief: MarketBrief) -> str:
         "",
         "## Market Demand",
         "",
-        f"- **Unique relevant postings:** {brief.demand.posting_count:,}",
+        f"- **Unique relevant postings analyzed:** {brief.demand.posting_count:,}",
     ])
+    if brief.demand.api_reported_count is not None:
+        lines.append(
+            f"- **Broader API count reported (unfiltered max across queries):** {brief.demand.api_reported_count:,}"
+        )
     if brief.demand.posting_shortfall > 0:
         lines.append(f"- **Target shortfall:** {brief.demand.posting_shortfall:,} postings below target")
+    if brief.work_arrangement and brief.demand.work_arrangement_matches is not None:
+        lines.append(
+            f"- **Postings mentioning {brief.work_arrangement}:** "
+            f"{brief.demand.work_arrangement_matches:,} of {brief.demand.posting_count:,}"
+        )
 
     recency = brief.demand.recency
     if recency.dated_postings > 0:
@@ -282,8 +380,14 @@ def render_markdown(brief: MarketBrief) -> str:
             "| Skill | Postings | Share |",
             "| --- | ---: | ---: |",
         ])
-        for item in brief.top_skills:
+        for item in brief.top_skills[:MAX_MARKDOWN_SKILLS]:
             lines.append(f"| {_cell(item.skill)} | {item.count} | {format_percent(item.share)} |")
+        if len(brief.top_skills) > MAX_MARKDOWN_SKILLS:
+            lines.extend([
+                "",
+                f"_Showing top {MAX_MARKDOWN_SKILLS} of {len(brief.top_skills)} extracted skills; "
+                "full list is available in the JSON export._",
+            ])
     else:
         lines.append("No requested skills were identified in the analyzed postings.")
 
@@ -322,10 +426,20 @@ def render_markdown(brief: MarketBrief) -> str:
         lines.append("- **Clarifications:**")
         for item in notes.clarifications:
             lines.append(f"  - **{item.field}:** {item.question} → {item.answer}")
+    if notes.proposed_plan:
+        proposed = notes.proposed_plan
+        lines.append(f"- **Proposed search:** {', '.join(proposed.titles)} in {proposed.location} "
+                     f"({proposed.country or 'unspecified'}), up to {proposed.max_days} days.")
+    if notes.approved_plan:
+        lines.append("- **Approval:** " + (" / ".join(notes.approval_changes) or "Approved without edits."))
+    if notes.automatic_expansions:
+        lines.append("- **Automatic broadening:**")
+        lines.extend(f"  - {item}" for item in notes.automatic_expansions)
     if notes.search_expansions:
         lines.append("- **Search attempts & expansions:**")
         for step in notes.search_expansions:
-            lines.append(f"  - {step}")
+            if step not in notes.automatic_expansions:
+                lines.append(f"  - {step}")
     if notes.data_gaps:
         lines.append("- **Data gaps:**")
         for gap in notes.data_gaps:

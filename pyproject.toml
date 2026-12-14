@@ -7,7 +7,6 @@ dependencies = [
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
     "langchain>=1,<2",
-    "langchain-ollama>=1,<2",
     "langchain-openai>=1,<2",
     "langgraph>=1,<2",
     "langgraph-checkpoint-postgres>=3.3.0",

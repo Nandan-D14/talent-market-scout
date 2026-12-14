@@ -1,539 +1,200 @@
-import {
-  Briefcase, Building2, CalendarClock, ChartNoAxesColumnIncreasing, ChevronDown,
-  ClipboardList, Compass, Database, Download, ExternalLink, FileCode2, FileText,
-  ListFilter, ShieldCheck, Sparkles, Wallet,
-} from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import { ArrowUpRight, MapPin } from 'lucide-react'
+import { Bars, Disclosure, Finding, PayRange } from './report-charts'
+import { ageBands, EvidenceExplorer, type Filter } from './evidence-explorer'
+import { EXTRACTION_LABELS, formatMoney, formatPct, type BriefArtifact, type RunNotes } from './report-data'
+import { SavedSearchTools } from './search-tools'
 
-export type SearchAttempt = {
-  title_query: string
-  lookback_days: number
-  query_source: 'model' | 'planned'
-  new_relevant_postings: number
-  error: string | null
+export const sections = [
+  ['overview', 'Overview'], ['demand', 'Demand'], ['pay', 'Compensation'],
+  ['skills', 'Skills'], ['recommendations', 'Recommendations'], ['evidence', 'Evidence'],
+] as const
+
+function ReportSection({ index, title, children }: { index: number; title: string; children: ReactNode }) {
+  return <section className="report-section" tabIndex={-1} id={'report-' + sections[index][0]}>
+    <h3><span>0{index}</span>{title}</h3>
+    {children}
+  </section>
 }
 
-export type PostingEvidence = {
-  source_id: string
-  title: string
-  employer: string | null
-  posted_at: string | null
-  source_url: string | null
-  salary_min: number | null
-  salary_max: number | null
-  salary_currency: string | null
-  salary_period: string | null
-  salary_is_predicted: boolean
-  skills: string[]
+function Method({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="report-method">
+    <details><summary>{title}</summary><div>{children}</div></details>
+    <div className="print-method"><h4>{title}</h4>{children}</div>
+  </div>
 }
 
-export type RecencyMetrics = {
-  dated_postings: number
-  undated_postings: number
-  last_7_days: number
-  last_30_days: number
-  older_than_30_days: number
-  earliest_date: string | null
-  latest_date: string | null
-  share_last_7_days: number | null
-  share_last_30_days: number | null
+function NotesList({ items }: { items?: string[] }) {
+  return items?.length ? <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul> : null
 }
 
-export type EmployerCount = {
-  name: string
-  count: number
-  share: number
+function describePlan(plan: NonNullable<RunNotes['approved_plan']>) {
+  return [plan.titles.join(', '), plan.location, plan.country?.toUpperCase(), 'Up to ' + plan.max_days + ' days',
+    plan.seniority, plan.work_arrangement, plan.preferred_currency].filter(Boolean).join(' · ')
 }
 
-export type DemandMetrics = {
-  posting_count: number
-  target_postings: number
-  posting_shortfall: number
-  source: 'sample' | 'adzuna'
-  analysis_window_days: number
-  recency: RecencyMetrics
-  top_employers: EmployerCount[]
-  known_employer_count: number
-  unique_employer_count: number
+function Methodology({ artifact, legacy }: { artifact: BriefArtifact; legacy: boolean }) {
+  const { run_notes: notes, compensation: pay, insights } = artifact.brief
+  return <>
+    <Method title="Salary calculations">
+      <p>{pay.disclosed_count} employer disclosures · {pay.comparable_count} comparable salaries · {pay.predicted_excluded_count} predicted estimates excluded.</p>
+      {legacy ? <p>Individual conversion details were not saved in this version.</p> :
+        <p>At least three comparable salaries are required. We use the median and inclusive 25th and 75th percentiles of annualized values in a single currency.</p>}
+      <NotesList items={pay.conversion_assumptions} />
+    </Method>
+    <Method title="Confidence methodology">
+      {!legacy && <>
+        <p>Demand depends on sample size and the availability of employer names and dates. Pay confidence reflects the count, coverage and spread of comparable salaries.</p>
+        <p>High skill confidence requires 30 postings, 60% coverage and 10 mentions of the leading skill. Medium requires 10 postings, 25% coverage and 3 mentions. Partial searches cap confidence at Medium.</p>
+      </>}
+      <NotesList items={insights.map(i => i.title + ' · ' + i.confidence + ' — ' + i.rationale)} />
+    </Method>
+    <Method title="Search history and approved changes">
+      <p>{notes.postings_analyzed} postings analysed · {EXTRACTION_LABELS[notes.skill_extraction_method]}</p>
+      <NotesList items={notes.clarifications.map(c => c.question + ' → ' + c.answer)} />
+      {notes.proposed_plan && <p><strong>Proposed</strong> · {describePlan(notes.proposed_plan)}</p>}
+      {notes.approved_plan && <p><strong>Approved</strong> · {describePlan(notes.approved_plan)}</p>}
+      <NotesList items={notes.approval_changes} />
+      {Boolean(notes.automatic_expansions?.length) && <><strong>Automatic expansions</strong><NotesList items={notes.automatic_expansions} /></>}
+      <p>{notes.search_scope}</p>
+      <NotesList items={notes.search_expansions?.filter(s => !notes.automatic_expansions?.includes(s))} />
+    </Method>
+    <Method title="Assumptions and limitations">
+      <NotesList items={notes.data_gaps} />
+      <NotesList items={notes.assumptions.filter(s => !pay.conversion_assumptions.includes(s))} />
+    </Method>
+    {artifact.search_attempts.length > 0 && <details className="screen-only">
+      <summary>Adzuna tool calls ({artifact.search_attempts.length})</summary>
+      <SavedSearchTools artifact={artifact} />
+    </details>}
+  </>
 }
 
-export type CompensationMetrics = {
-  analyzed_postings: number
-  disclosed_count: number
-  predicted_excluded_count: number
-  disclosure_rate: number
-  comparable_count: number
-  excluded_incomparable_count: number
-  currency: string | null
-  pay_period: 'annual'
-  median: number | null
-  p25: number | null
-  p75: number | null
-  min_observed: number | null
-  max_observed: number | null
-  withheld_reason: string | null
-  conversion_assumptions: string[]
-}
-
-export type SkillCount = {
-  skill: string
-  count: number
-  share: number
-}
-
-export type Insight = {
-  category: 'demand' | 'compensation' | 'skills'
-  title: string
-  finding: string
-  confidence: 'High' | 'Medium' | 'Low'
-  supporting_postings: number
-  denominator_postings: number
-  rationale: string
-}
-
-export type SalaryBandRecommendation = {
-  available: boolean
-  currency: string | null
-  pay_period: 'annual' | null
-  low: number | null
-  median: number | null
-  high: number | null
-  supporting_postings: number
-  reason: string
-}
-
-export type Recommendations = {
-  recommended_title: string
-  title_rationale: string
-  skills_to_highlight: string[]
-  skills_rationale: string
-  salary_band: SalaryBandRecommendation
-}
-
-export type HiringOutlook = {
-  label: 'Favourable' | 'Competitive' | 'Hard to fill'
-  reason: string
-}
-
-export type ClarificationRecord = {
-  field: string
-  question: string
-  answer: string
-}
-
-export type RunNotes = {
-  clarifications: ClarificationRecord[]
-  search_scope: string
-  search_expansions: string[]
-  postings_analyzed: number
-  skill_extraction_method: 'llm' | 'keyword_fallback' | 'mixed' | 'keyword_sample' | 'none'
-  data_gaps: string[]
-  assumptions: string[]
-}
-
-export type MarketBrief = {
-  role: string
-  location: string
-  source: 'sample' | 'adzuna'
-  posting_count: number
-  posting_shortfall: number
-  skills: Record<string, number>
-  summary: string
-  summary_source: 'template' | 'llm'
-  analysis_window_days: number
-  demand: DemandMetrics
-  compensation: CompensationMetrics
-  top_skills: SkillCount[]
-  insights: Insight[]
-  recommendations: Recommendations
-  hiring_outlook: HiringOutlook
-  run_notes: RunNotes
-  evidence_postings: PostingEvidence[]
-}
-
-export type CompletedBriefRun = {
-  thread_id: string
-  status: 'completed'
-  notices: string[]
-  questions: []
-  search_attempts: SearchAttempt[]
-  brief: MarketBrief
-  brief_markdown: string
-}
-
-const EXTRACTION_LABELS: Record<RunNotes['skill_extraction_method'], string> = {
-  llm: 'OpenRouter LLM (batched)',
-  keyword_fallback: 'Keyword fallback',
-  mixed: 'OpenRouter LLM + keyword fallback',
-  keyword_sample: 'Keyword extraction (sample)',
-  none: 'None',
-}
-
-function formatMoney(amount: number, currency: string | null): string {
-  if (currency) {
-    try {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0,
-      }).format(amount)
-    } catch {
-      return `${currency} ${Math.round(amount).toLocaleString()}`
+export function Brief({ artifact }: { artifact: BriefArtifact }) {
+  const { brief } = artifact
+  const { demand, compensation: pay, recommendations: rec, hiring_outlook: outlook, evidence_postings: rows } = brief
+  const { recency, posting_count: n } = demand
+  const generated = brief.generated_at || artifact.created_at
+  const stamp = Date.parse(generated)
+  const date = Number.isFinite(stamp) ? new Date(stamp).toLocaleDateString('en-GB',
+    { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null
+  const country = brief.country && /^[a-z]{2}$/i.test(brief.country)
+    ? new Intl.DisplayNames(['en'], {type: 'region'}).of(brief.country.toUpperCase()) : null
+  const legacy = !brief.generated_at || rows.some(row => !row.salary_calculation)
+  const hasAges = !legacy && rows.every(row => 'age_days' in row)
+  const counts = [recency.last_7_days, recency.last_30_days - recency.last_7_days,
+    recency.older_than_30_days, recency.undated_postings]
+  const byTitle = (name: string) => brief.insights.find(item => item.title === name)
+  const skills = brief.insights.find(item => item.category === 'skills')
+  const band = rec.salary_band
+  const [allSkills, setAllSkills] = useState(false)
+  const [drill, setDrill] = useState({ id: 0, filter: {} as Filter })
+  const evidence = useRef<HTMLDetailsElement>(null)
+  function inspect(filter: Filter) {
+    setDrill(previous => ({ id: previous.id + 1, filter }))
+    if (evidence.current) {
+      evidence.current.open = true
+      evidence.current.querySelector('summary')?.focus({preventScroll: true})
+      evidence.current.scrollIntoView({ block: 'start' })
     }
   }
-  return Math.round(amount).toLocaleString()
-}
-
-function formatPct(share: number): string {
-  return `${(share * 100).toFixed(1)}%`
-}
-
-function slugifyFilename(brief: MarketBrief, extension: 'json' | 'md'): string {
-  const slug = `${brief.role}-${brief.location}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80)
-  return `talent-market-brief-${slug || 'market-brief'}.${extension}`
-}
-
-function triggerDownload(content: string, filename: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-function formatPostingSalary(posting: PostingEvidence): string | null {
-  if (posting.salary_is_predicted) return 'Predicted (excluded)'
-  const { salary_min: min, salary_max: max, salary_currency: cur, salary_period: period } = posting
-  if (min == null && max == null) return null
-  const suffix = period ? `/${period}` : ''
-  if (min != null && max != null && min !== max) {
-    return `${formatMoney(min, cur)} – ${formatMoney(max, cur)}${suffix}`
-  }
-  const single = min ?? max
-  return single != null ? `${formatMoney(single, cur)}${suffix}` : null
-}
-
-export function Brief({ run }: { run: CompletedBriefRun }) {
-  const { brief, brief_markdown: markdown, search_attempts: attempts } = run
-  const { demand, compensation, recommendations, hiring_outlook: outlook, run_notes: notes } = brief
-  const evidencePreview = brief.evidence_postings.slice(0, 20)
-
-  function downloadJson() {
-    triggerDownload(
-      JSON.stringify(brief, null, 2) + '\n',
-      slugifyFilename(brief, 'json'),
-      'application/json;charset=utf-8',
-    )
-  }
-
-  function downloadMarkdown() {
-    triggerDownload(
-      markdown,
-      slugifyFilename(brief, 'md'),
-      'text/markdown;charset=utf-8',
-    )
-  }
-
-  return (
-    <section className="brief-content" aria-labelledby="brief-heading">
-      <div className="brief-header">
-        <div className="panel-heading">
-          <span className="panel-icon"><FileText size={20} aria-hidden="true" /></span>
-          <div>
-            <h2 id="brief-heading" tabIndex={-1}>Market brief</h2>
-            <p>{brief.role} · {brief.location} · Last {brief.analysis_window_days} days</p>
-          </div>
-        </div>
-        <div className="brief-header-actions">
-          <span className="source-tag">
-            <Database size={14} aria-hidden="true" />
-            {brief.source === 'adzuna' ? 'Adzuna' : 'Sample data'}
-          </span>
-          <div className="export-actions">
-            <button type="button" onClick={downloadJson}>
-              <FileCode2 size={14} aria-hidden="true" />JSON
-            </button>
-            <button type="button" onClick={downloadMarkdown}>
-              <Download size={14} aria-hidden="true" />Markdown
-            </button>
-          </div>
+  const metrics = [
+    ['Job postings', n.toLocaleString(), 'demand'],
+    ['Known employers', demand.unique_employer_count.toLocaleString(), 'demand'],
+    ['Median annual pay', pay.median == null ? 'Withheld' : formatMoney(pay.median, pay.currency), 'pay'],
+    ['Pay disclosure', n ? formatPct(pay.disclosure_rate) : 'N/A', 'pay'],
+  ]
+  const error = artifact.search_attempts.find(item => item.error)?.error
+  return <article className="market-report" aria-labelledby="brief-heading">
+    <header id="report-overview" tabIndex={-1}>
+      <div className="report-kicker">Talent market intelligence <span>v{artifact.version} · {brief.source === 'adzuna' ? 'Adzuna' : 'Fictional sample'}</span></div>
+      <h2 id="brief-heading">{brief.role}</h2>
+      <div className="report-meta">
+        <span><MapPin size={15} />{[brief.location, country].filter(Boolean).join(', ')}</span>
+        <span>Last {brief.analysis_window_days} days</span>
+        {date && <span>{date}</span>}
+        {[brief.seniority, brief.work_arrangement, brief.preferred_currency].map((v, i) => v && <span key={i}>{v}</span>)}
+      </div>
+      <div className="report-intro">
+        <div><h4>Executive summary</h4><p>{brief.summary}</p></div>
+        <div className="report-outlook">
+          <h4>Hiring outlook</h4>
+          <strong data-level={outlook.label}>{outlook.label}</strong>
+          <p>{outlook.reason}</p>
         </div>
       </div>
-
-      {attempts.some(attempt => attempt.error) && (
-        <p role="alert">Partial results. {attempts.find(attempt => attempt.error)?.error}</p>
-      )}
-
-      <p className="brief-summary">{brief.summary}</p>
-
-      <div className="outlook-card" data-outlook={outlook.label}>
-        <div className="outlook-header">
-          <Compass size={16} aria-hidden="true" />
-          <span>Directional hiring outlook</span>
-          <strong className="outlook-pill">{outlook.label}</strong>
-        </div>
-        <p>{outlook.reason}</p>
+      {n < 20 && <p className="report-caveat">{!n ? 'No relevant postings. Hiring difficulty cannot be established.' : 'Limited evidence. Fewer than 20 postings support this outlook.'}</p>}
+      {error && <p className="report-caveat" role="alert">Partial search results. {error}</p>}
+      <div className="report-metrics">
+        {metrics.map(([label, value, section]) => <button key={label} type="button" onClick={() => {
+          const target = document.getElementById('report-' + section)
+          target?.focus({preventScroll: true})
+          target?.scrollIntoView()
+        }}>
+          <strong>{value}</strong><span>{label} <ArrowUpRight size={13} /></span>
+        </button>)}
       </div>
+    </header>
 
-      <div className="metrics-grid">
-        <div className="metric-card">
-          <span className="metric-label"><Briefcase size={14} aria-hidden="true" />Unique postings</span>
-          <strong className="metric-value">{demand.posting_count.toLocaleString()}</strong>
-          <span className="metric-sub">
-            {demand.posting_shortfall > 0
-              ? `${demand.posting_shortfall.toLocaleString()} short of ${demand.target_postings} target`
-              : `Met ${demand.target_postings} posting target`}
-          </span>
+    <ReportSection index={1} title="Hiring demand">
+      <div className="report-columns">
+        <Bars title="Posting activity" total={n} disabled={!hasAges} inspect={inspect}
+          rows={ageBands.map((name, i) => ({name, count: counts[i], filter: {age: name}}))} />
+        <Bars title="Top hiring employers" total={n} inspect={inspect}
+          rows={demand.top_employers.map(item => ({name: item.name, count: item.count, filter: {employer: item.name}}))} />
+      </div>
+      <Finding insight={brief.insights.find(item => item.category === 'demand')} />
+      <p className="report-footnote">{n} of {demand.target_postings} target postings · {demand.posting_shortfall > 0
+        ? demand.posting_shortfall + ' below target' : 'Target met'}
+        {demand.api_reported_count != null && ' · Largest unfiltered API result ' + demand.api_reported_count.toLocaleString()}
+        {brief.work_arrangement && demand.work_arrangement_matches != null && ' · ' + demand.work_arrangement_matches + ' mention ' + brief.work_arrangement}
+      </p>
+    </ReportSection>
+
+    <ReportSection index={2} title="Compensation">
+      <div className="report-columns">
+        <div><PayRange pay={pay} inspect={inspect} legacy={legacy} />
+          <Finding insight={byTitle('Annual compensation benchmark')} /></div>
+        <div><Disclosure pay={pay} inspect={inspect} />
+          <Finding insight={byTitle('Salary disclosure rate')} /></div>
+      </div>
+    </ReportSection>
+
+    <ReportSection index={3} title="Skills in demand">
+      <div className="report-columns skills-analysis">
+        <div>
+          <Bars title="Most requested skills" total={n} ranked inspect={inspect}
+            rows={brief.top_skills.slice(0, allSkills ? undefined : 8).map(({skill, count}) => ({name: skill, count, filter: {skill}}))} />
+          {brief.top_skills.length > 8 && <button className="screen-only more-skills" aria-expanded={allSkills}
+            type="button" onClick={() => setAllSkills(!allSkills)}>{allSkills ? 'Show top 8' : 'Show all ' + brief.top_skills.length + ' skills'}</button>}
         </div>
-
-        <div className="metric-card">
-          <span className="metric-label"><CalendarClock size={14} aria-hidden="true" />Posting recency</span>
-          {demand.recency.dated_postings > 0 ? (
-            <>
-              <strong className="metric-value">{demand.recency.last_7_days.toLocaleString()} <small>in 7d</small></strong>
-              <span className="metric-sub">
-                {demand.recency.last_30_days.toLocaleString()} in 30d · {demand.recency.dated_postings.toLocaleString()} dated
-              </span>
-            </>
-          ) : (
-            <>
-              <strong className="metric-value">N/A</strong>
-              <span className="metric-sub">Posting dates unavailable</span>
-            </>
-          )}
-        </div>
-
-        <div className="metric-card">
-          <span className="metric-label"><Wallet size={14} aria-hidden="true" />Salary disclosure</span>
-          <strong className="metric-value">{formatPct(compensation.disclosure_rate)}</strong>
-          <span className="metric-sub">
-            {compensation.disclosed_count.toLocaleString()} of {compensation.analyzed_postings.toLocaleString()} postings
-            {compensation.predicted_excluded_count > 0
-              ? ` (${compensation.predicted_excluded_count} predicted excl.)`
-              : ''}
-          </span>
-        </div>
-
-        <div className="metric-card">
-          <span className="metric-label"><Wallet size={14} aria-hidden="true" />Annual median pay</span>
-          {compensation.median != null && compensation.p25 != null && compensation.p75 != null ? (
-            <>
-              <strong className="metric-value">{formatMoney(compensation.median, compensation.currency)}</strong>
-              <span className="metric-sub">
-                Middle 50%: {formatMoney(compensation.p25, compensation.currency)} – {formatMoney(compensation.p75, compensation.currency)} (n={compensation.comparable_count})
-              </span>
-            </>
-          ) : (
-            <>
-              <strong className="metric-value">Withheld</strong>
-              <span className="metric-sub">{compensation.withheld_reason ?? 'Insufficient comparable salary data'}</span>
-            </>
-          )}
+        <div>
+          <h4>Skill coverage</h4>
+          <strong className="coverage-value">{n && skills ? formatPct(skills.supporting_postings / n) : 'N/A'}</strong>
+          <p className="report-footnote">Postings with at least one verified skill. Each skill counts once per posting.</p>
+          <Finding insight={skills} />
         </div>
       </div>
+    </ReportSection>
 
-      <div className="brief-section">
-        <h3><Sparkles size={17} aria-hidden="true" /> Recommendations</h3>
-        <div className="recommendations-grid">
-          <div className="rec-item">
-            <span className="rec-label">Suggested job title</span>
-            <strong>{recommendations.recommended_title}</strong>
-            <p>{recommendations.title_rationale}</p>
-          </div>
-          <div className="rec-item">
-            <span className="rec-label">Recommended salary band</span>
-            {recommendations.salary_band.available
-              && recommendations.salary_band.low != null
-              && recommendations.salary_band.high != null ? (
-              <strong>
-                {formatMoney(recommendations.salary_band.low, recommendations.salary_band.currency)} –{' '}
-                {formatMoney(recommendations.salary_band.high, recommendations.salary_band.currency)}
-                <small> / yr</small>
-              </strong>
-            ) : (
-              <strong>Unavailable</strong>
-            )}
-            <p>{recommendations.salary_band.reason}</p>
-          </div>
-          <div className="rec-item rec-skills">
-            <span className="rec-label">Skills to highlight</span>
-            {recommendations.skills_to_highlight.length > 0 ? (
-              <div className="skill-chips">
-                {recommendations.skills_to_highlight.map(skill => (
-                  <span key={skill} className="skill-chip">{skill}</span>
-                ))}
-              </div>
-            ) : (
-              <strong>None identified</strong>
-            )}
-            <p>{recommendations.skills_rationale}</p>
-          </div>
-        </div>
+    <ReportSection index={4} title="Hiring recommendations">
+      <div className="report-advice">
+        <div><h4>Suggested job title</h4><strong>{rec.recommended_title}</strong><p>{rec.title_rationale}</p></div>
+        <div><h4>Annual salary band</h4><strong>{band.available && band.low != null && band.high != null
+          ? formatMoney(band.low, band.currency) + ' – ' + formatMoney(band.high, band.currency) : 'Withheld'}</strong>
+          <p>{band.reason}</p></div>
+        <div><h4>Skills to highlight</h4><strong>{rec.skills_to_highlight.join(' · ') || 'No verified skills'}</strong>
+          <p>{rec.skills_rationale}</p></div>
       </div>
+    </ReportSection>
 
-      {brief.insights.length > 0 && (
-        <div className="brief-section">
-          <h3><ShieldCheck size={17} aria-hidden="true" /> Evidence-backed insights</h3>
-          <ul className="insights-list">
-            {brief.insights.map((insight, index) => (
-              <li key={`${insight.category}-${index}`} className="insight-card">
-                <div className="insight-top">
-                  <strong>{insight.title}</strong>
-                  <div className="insight-meta">
-                    <span className="confidence-badge" data-confidence={insight.confidence}>
-                      {insight.confidence} confidence
-                    </span>
-                    <span className="support-count">
-                      {insight.supporting_postings}/{insight.denominator_postings} postings
-                    </span>
-                  </div>
-                </div>
-                <p className="insight-finding">{insight.finding}</p>
-                <p className="insight-rationale">{insight.rationale}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="split-panels">
-        <div className="brief-section">
-          <h3><ChartNoAxesColumnIncreasing size={17} aria-hidden="true" /> Requested skills</h3>
-          {brief.top_skills.length > 0 ? (
-            <ul className="skills">
-              {brief.top_skills.slice(0, 12).map(item => (
-                <li key={item.skill}>
-                  <span>{item.skill}</span>
-                  <span>{item.count} ({formatPct(item.share)})</span>
-                  <div className="skill-track" aria-hidden="true">
-                    <div style={{ width: `${Math.min(100, item.share * 100)}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted-copy">No skill mentions were available.</p>
-          )}
-        </div>
-
-        <div className="brief-section">
-          <h3><Building2 size={17} aria-hidden="true" /> Top hiring employers</h3>
-          {demand.top_employers.length > 0 ? (
-            <ul className="skills">
-              {demand.top_employers.map(employer => (
-                <li key={employer.name}>
-                  <span>{employer.name}</span>
-                  <span>{employer.count} ({formatPct(employer.share)})</span>
-                  <div className="skill-track" aria-hidden="true">
-                    <div style={{ width: `${Math.min(100, employer.share * 100)}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted-copy">Employer metadata was not available for these postings.</p>
-          )}
-        </div>
-      </div>
-
-      <details className="attempts">
-        <summary>
-          <ClipboardList size={16} aria-hidden="true" />Run notes &amp; assumptions
-          <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-        <div className="run-notes-body">
-          <p><strong>Search scope:</strong> {notes.search_scope}</p>
-          <p><strong>Skill extraction:</strong> {EXTRACTION_LABELS[notes.skill_extraction_method]}</p>
-          {notes.clarifications.length > 0 && (
-            <div>
-              <strong>Clarifications</strong>
-              <ul>
-                {notes.clarifications.map((item, index) => (
-                  <li key={index}><strong>{item.field}:</strong> {item.question} → {item.answer}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {notes.data_gaps.length > 0 && (
-            <div>
-              <strong>Data gaps &amp; caveats</strong>
-              <ul>
-                {notes.data_gaps.map((gap, index) => <li key={index}>{gap}</li>)}
-              </ul>
-            </div>
-          )}
-          {notes.assumptions.length > 0 && (
-            <div>
-              <strong>Methodology &amp; conversion assumptions</strong>
-              <ul>
-                {notes.assumptions.map((assumption, index) => <li key={index}>{assumption}</li>)}
-              </ul>
-            </div>
-          )}
-        </div>
+    <ReportSection index={5} title="Evidence and methodology">
+      {legacy && <p className="report-caveat">Legacy report. Original results are preserved. Per-posting salary calculations and date filters are unavailable.</p>}
+      <details className="screen-only evidence-section" ref={evidence}>
+        <summary>Posting evidence ({rows.length})</summary>
+        <EvidenceExplorer key={drill.id} rows={rows} initial={drill.filter} hasAges={hasAges} hasCalculations={!legacy} />
       </details>
-
-      {attempts.length > 0 && (
-        <details className="attempts">
-          <summary>
-            <ListFilter size={16} aria-hidden="true" />Search attempts ({attempts.length})
-            <ChevronDown size={16} aria-hidden="true" />
-          </summary>
-          <ol>
-            {attempts.map((attempt, index) => (
-              <li key={index}>
-                {attempt.title_query} · {attempt.lookback_days} days · {attempt.new_relevant_postings} new postings ({attempt.query_source})
-                {attempt.error && <p>{attempt.error}</p>}
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-
-      {evidencePreview.length > 0 && (
-        <details className="attempts">
-          <summary>
-            <FileText size={16} aria-hidden="true" />Posting evidence ({brief.evidence_postings.length})
-            <ChevronDown size={16} aria-hidden="true" />
-          </summary>
-          <ul className="evidence-list">
-            {evidencePreview.map(posting => {
-              const salaryLabel = formatPostingSalary(posting)
-              return (
-                <li key={posting.source_id}>
-                  <div className="evidence-row">
-                    {posting.source_url ? (
-                      <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
-                        {posting.title || posting.source_id}<ExternalLink size={12} aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <strong>{posting.title || posting.source_id}</strong>
-                    )}
-                    <span className="evidence-meta">
-                      {[posting.employer, posting.posted_at, salaryLabel].filter(Boolean).join(' · ') || 'No metadata'}
-                    </span>
-                  </div>
-                  {posting.skills.length > 0 && (
-                    <div className="evidence-skills">{posting.skills.join(', ')}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          {brief.evidence_postings.length > evidencePreview.length && (
-            <p className="muted-copy">
-              Showing {evidencePreview.length} of {brief.evidence_postings.length} postings. Download JSON for the full evidence list.
-            </p>
-          )}
-        </details>
-      )}
-    </section>
-  )
+      <Methodology artifact={artifact} legacy={legacy} />
+    </ReportSection>
+  </article>
 }
