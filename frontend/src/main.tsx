@@ -1,38 +1,38 @@
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query'
 import '@fontsource-variable/manrope'
 import {
-  ArrowUp, ChartNoAxesColumnIncreasing, ChevronDown, Database, FileText,
-  Globe2, ListFilter, Plus, Radar, RotateCcw,
+  ArrowUp, ChevronDown, Database, Globe2, Plus, Radar, RotateCcw,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Brief, type CompletedBriefRun, type SearchAttempt } from './market-brief'
 import { AIConversation, AILoader, AIMessage, AISuggestions } from './smooth-ui'
 import { PlanEditor, type SearchPlan } from './search-plan'
 import './styles.css'
 
 const queryClient = new QueryClient()
 type Question = { prompt: string }
-type SearchAttempt = {
-  title_query: string
-  lookback_days: number
-  new_relevant_postings: number
-  error: string | null
-}
-type MarketBrief = {
-  role: string
-  location: string
-  source: 'sample' | 'adzuna'
-  posting_count: number
-  posting_shortfall: number
-  summary: string
-  skills: Record<string, number>
-}
-type Run = { thread_id: string; search_attempts: SearchAttempt[]; notices: string[] } & (
-  | { status: 'needs_approval'; questions: []; search_plan: SearchPlan; brief: null }
-  | { status: 'needs_clarification'; questions: Question[]; brief: null }
-  | { status: 'completed'; questions: []; brief: MarketBrief }
-)
-type CompletedRun = Extract<Run, { status: 'completed' }>
+type Run =
+  | {
+    thread_id: string
+    search_attempts: SearchAttempt[]
+    notices: string[]
+    status: 'needs_approval'
+    questions: []
+    search_plan: SearchPlan
+    brief: null
+    brief_markdown: null
+  }
+  | {
+    thread_id: string
+    search_attempts: SearchAttempt[]
+    notices: string[]
+    status: 'needs_clarification'
+    questions: Question[]
+    brief: null
+    brief_markdown: null
+  }
+  | CompletedBriefRun
 type RunRequest = { path: string; payload: Record<string, unknown> }
 
 async function submitRun({ path, payload }: RunRequest): Promise<Run> {
@@ -59,62 +59,6 @@ async function submitRun({ path, payload }: RunRequest): Promise<Run> {
   }
   return data as Run
 }
-
-function Brief({ run }: { run: CompletedRun }) {
-  const { brief, search_attempts: attempts } = run
-  const skills = Object.entries(brief.skills)
-
-  return (
-    <section className="brief-content" aria-labelledby="brief-heading">
-      <div className="panel-heading">
-        <span className="panel-icon"><FileText size={20} aria-hidden="true" /></span>
-        <div>
-          <h2 id="brief-heading" tabIndex={-1}>Market brief</h2>
-          <p>{brief.role} · {brief.location}</p>
-        </div>
-      </div>
-      <div className="brief-metric">
-        <strong>{brief.posting_count.toLocaleString()}</strong>
-        <span>Postings analyzed</span>
-        <span className="source-tag"><Database size={14} aria-hidden="true" />{brief.source === 'adzuna' ? 'Adzuna' : 'Sample data'}</span>
-      </div>
-      {attempts.some(attempt => attempt.error) && (
-        <p role="alert">Partial results. {attempts.find(attempt => attempt.error)?.error}</p>
-      )}
-      <p className="brief-summary">{brief.summary}</p>
-      {brief.posting_shortfall > 0 && brief.source === 'adzuna' && (
-        <p>The search fell {brief.posting_shortfall} postings short of the target.</p>
-      )}
-      <h3><ChartNoAxesColumnIncreasing size={17} aria-hidden="true" /> Requested skills</h3>
-      {skills.length ? (
-        <ul className="skills">
-          {skills.map(([skill, count]) => (
-            <li key={skill}>
-              <span>{skill}</span><span>{count}</span>
-              <div className="skill-track" aria-hidden="true">
-                <div style={{ width: `${Math.min(100, 100 * count / Math.max(1, brief.posting_count))}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : <p>No skill mentions were available.</p>}
-      {attempts.length > 0 && (
-        <details className="attempts">
-          <summary><ListFilter size={16} aria-hidden="true" />Search attempts<ChevronDown size={16} aria-hidden="true" /></summary>
-          <ol>
-            {attempts.map((attempt, index) => (
-              <li key={index}>
-                {attempt.title_query} · {attempt.lookback_days} days · {attempt.new_relevant_postings} new postings
-                {attempt.error && <p>{attempt.error}</p>}
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-    </section>
-  )
-}
-
 
 type Turn = { from: 'user' | 'assistant'; text: string }
 
@@ -219,7 +163,9 @@ function App() {
                 </AIMessage>
               )}
               {busy && run?.status !== 'needs_approval' && (
-                <AIMessage from="assistant"><AILoader label="Reading your request" /></AIMessage>
+                <AIMessage from="assistant">
+                  <AILoader label={source === 'sample' ? 'Analyzing sample postings' : 'Reading your request'} />
+                </AIMessage>
               )}
               {run?.status === 'completed' && <AIMessage from="assistant"><Brief run={run} /></AIMessage>}
             </div>
