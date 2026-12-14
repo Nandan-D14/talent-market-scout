@@ -41,12 +41,21 @@ npm run dev
 
 Open [the local app](http://localhost:3000). Vite proxies `/api` to FastAPI on port 8010.
 
+To run both parts from one container instead:
+
+```sh
+docker build -t talent-market-scout .
+docker run --rm -p 8080:8080 --env-file .env talent-market-scout
+```
+
+The image builds the frontend, serves the API and the built app on port 8080, and runs as a non-root user.
+
 - **Try a live clarification + plan-edit run:** Send **Engineer in Texas**, reply **Civil Engineer in Dallas**, optionally open **Options** or edit the plan (for example, change **Dallas** to **Austin**, choose a date window or preferred currency), and click **Approve and search**.
 - **Interactive follow-up & Artifact Side Panel:** Completed briefs open in a dedicated split-pane **Artifact Panel** on the right (with version switcher pills `v1`, `v2`, … and responsive drawer support) while keeping the chat open on the left. Ask grounded follow-up questions (e.g., *"Draft a short client update email"*, *"Which employers are hiring most?"*) with zero extra Adzuna calls, or refine the search in the same thread (e.g., *"Now check Austin instead"*, *"Widen to 90 days"*).
 - **Try a sample run (with an LLM API key configured):** Select **Sample postings** and send **Data Analyst in Bangalore** (runs without Adzuna calls; requires either a configured server `NEBIUS_API_KEY` or a browser **API Key** for LLM extraction and synthesis).
 - **Bring Your Own LLM API Key (in-app popup):** Click **API Key** in the top header (or use the startup prompt when no server `NEBIUS_API_KEY` is configured) to enter your own Nebius, OpenAI, OpenRouter, Google Gemini, or custom OpenAI-compatible `https://` key. Keys are stored only in browser `localStorage` and forwarded per request via `X-LLM-Api-Key` / `X-LLM-Model` / `X-LLM-Base-Url` headers (never persisted on the server or written to exports).
 - **Export results:** Use the **JSON** and **Markdown** download buttons inside the Artifact Panel (or `GET /api/runs/{thread_id}/export/json` and `/export/markdown`, with optional `?artifact_id=brief-1` to export earlier versions).
-- **Thread recovery & cross-run preferences:** Active runs sync `?thread=<thread_id>` into the browser URL so refreshing restores the conversation and step via `GET /api/runs/{thread_id}`. Preferences such as `preferred_currency`, `work_arrangement`, and `max_days` persist across runs in a LangGraph `Store` (`/api/preferences`) and prefill automatically on your next search.
+- **Thread recovery & cross-run preferences:** Active runs sync `?thread=<thread_id>` into the browser URL so refreshing restores the conversation and step via `GET /api/runs/{thread_id}`. If the progress stream is unavailable, the browser repeats the approval as a plain request. Preferences such as `preferred_currency`, `work_arrangement`, and `max_days` persist across runs in a LangGraph `Store` (`/api/preferences`) and prefill automatically on your next search.
 
 ### Run the checks
 
@@ -69,11 +78,13 @@ Copy [`.env.example`](.env.example) to `.env` in the repository root. Git ignore
 | --- | --- |
 | `NEBIUS_API_KEY` | Nebius API key for scope verification, tool selection, broadening, batched extraction, and synthesis |
 | `NEBIUS_MODEL` | Main model ID, defaults to `zai-org/GLM-5.3-Flash` |
-| `NEBIUS_BASE_URL` | API endpoint, defaults to `https://api.tokenfactory.us-north1.nebius.com/v1/` |
+| `NEBIUS_BASE_URL` | API endpoint, defaults to `https://api.tokenfactory.us-north1.nebius.com/v1` in code; a trailing slash is accepted |
 | `ADZUNA_APP_ID` | Adzuna application ID (`ADZUNA_ID` also works) |
 | `ADZUNA_APP_KEY` | Adzuna application key (`ADZUNA_API_KEY` also works) |
 | `DATABASE_URL` | Optional Neon Postgres pooled connection string for persistent LangGraph checkpoints and preferences. Falls back to in-memory storage when unset or unreachable at startup. |
 | `DATABASE_URL_UNPOOLED` | Optional Neon Postgres direct connection string used once at startup for checkpointer and Store schema setup |
+
+Live search covers 19 countries: Austria, Australia, Belgium, Brazil, Canada, France, Germany, India, Italy, Mexico, the Netherlands, New Zealand, Poland, Singapore, South Africa, Spain, Switzerland, the United Kingdom, and the United States.
 
 ### Model retries and reliability
 
@@ -113,7 +124,7 @@ Partial searches cap every insight at Medium. Coverage protects against overinte
 
 ## Using the report
 
-Open a brief in chat, select a version, then use the section index or headline metrics to navigate. Charts open the corresponding evidence. Search and filter postings locally, 20 at a time. Filters leave report totals unchanged. Expand confidence labels for their rationale. The evidence section includes the proposed search, approved changes, automatic expansions and original posting links.
+Open a brief in chat, select a version, then use the section index or headline metrics to navigate. Charts open the corresponding evidence. Search and filter postings locally, 20 at a time. Filters leave report totals unchanged. Expand confidence labels for their rationale. The evidence section includes the proposed search, approved changes, automatic expansions and original posting links. Markdown shows a limited-evidence warning when fewer than 20 postings were analyzed.
 
 **Export** downloads the selected version as JSON or Markdown. **Print** opens the browser print dialog for A4 or Letter, including Save as PDF. Printing includes methodology and the top eight skill bars and omits the conversation, controls, posting table and tool calls.
 
@@ -138,13 +149,13 @@ Both chat and structured live intake pass through LLM scope verification (`inter
 
 Each unique posting votes for one approved title (ties use approved order). Skills count once per posting, with balanced parenthesis preservation (`Data Quality (DQ)`) and alias merging (`Postgres` → `PostgreSQL`, `BI` → `Business Intelligence`). Live analysis fans out batches of up to 40 rows (`28 KB` UTF-8 budget, `max_concurrency=2`) via LangGraph `Send`. Python computes demand, compensation and confidence. The LLM composes a structured draft by selecting and connecting verified clauses for each finding, recommendation and summary sentence. It selects the outlook and the supporting signals. Each clause binds a fact to its metric and unit. Invalid IDs, unsupported labels, misplaced facts or a summary outside two to three sentences trigger validation feedback and retry. JSON exports include all extracted skills and per-posting evidence, while Markdown caps the **Requested Skills** table to the top 20 skills for readability.
 
-The selected brief supplies context for follow-ups, including approved edits. The frontend generates a request ID so retries return the current thread state without duplicating turns. Sample runs use local fixtures and leave live preferences untouched.
+The selected brief supplies context for follow-ups, including approved edits. A follow-up that asks to compare two or more briefs in the same thread gets a side-by-side summary of postings, pay, top skill, and outlook for each version. The frontend generates a request ID so retries return the current thread state without duplicating turns. Sample runs use local fixtures and leave live preferences untouched.
 
 ## Known limitations
 
 - **Relevance and coverage** — Normalized title matches use the most specific eligible variant. Up to 30 ambiguous candidates per window receive model review in groups of up to 15. The run notes record exclusions. Search order and broadening can affect which postings fit within the 200-posting target.
 - **Work arrangement** — Explicit conflicts are filtered locally. Postings with missing information remain in the sample and the brief reports observed matches separately.
-- **Evidence limits** — Long descriptions use selected sections. A quoted mention supports the presence of a skill, while required versus preferred remains a model interpretation. JSON includes per-posting evidence and priority. Cross-ID deduplication is conservative and can miss rewritten reposts.
-- **No unverified FX conversion:** Comparable salary statistics are computed strictly within a single currency and annual pay period (excluding Adzuna-predicted salaries). If a user requests a `preferred_currency` that has zero employer-disclosed postings in the target market, the brief reports the observed local currency with an explicit assumption rather than fabricating exchange rates.
+- **Evidence limits** — Descriptions longer than 2,400 bytes are trimmed to the opening, the lines that mention skills or qualifications, and the closing lines before extraction. A quoted mention supports the presence of a skill, while required versus preferred remains a model interpretation. JSON includes per-posting evidence and priority. Cross-ID deduplication is conservative and can miss rewritten reposts.
+- **No unverified FX conversion:** Comparable salary statistics are computed strictly within a single currency and annual pay period (excluding Adzuna-predicted salaries). If a user requests a `preferred_currency` that has zero employer-disclosed postings in the target market, the brief reports the observed local currency with an explicit assumption rather than fabricating exchange rates. Salaries far outside the middle 50% are kept, and the brief records how many were retained.
 - **Directional hiring outlook:** Job postings measure employer demand in the sampled window, not live candidate supply; outlook labels (`Favourable`, `Competitive`, `Hard to fill`) are explicitly framed as directional.
 - **Live results and provider limits** — Adzuna results and provider availability can change between runs. Search uses up to five pages of 50 jobs per title and window, with up to two window expansions.
