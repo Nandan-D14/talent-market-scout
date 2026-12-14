@@ -2,26 +2,26 @@
 
 ## Architecture
 
-A Customer Success Manager enters one role and location in React through chat or the structured form. FastAPI invokes a 13-node LangGraph workflow. Its typed state tracks the request, clarification answers, proposed and approved plan, search attempts, deduplicated postings, and versioned briefs. The live approval endpoint streams search and analysis progress to React.
+I structured the backend as a 13-node LangGraph `StateGraph` behind FastAPI and a React UI, with one typed `RunState` holding the request, clarification log, proposed/approved plans, search attempts, deduplicated postings, batch extractions, and versioned briefs. Keeping everything in typed state makes every run checkpointable, resumable, and auditable end to end. Live approval streams progress over SSE.
 
-Nebius `zai-org/GLM-5.3-Flash` is the default model. It interprets the request, proposes title variants, and selects the opening Adzuna query for a search window through a LangChain `@tool` bound with the `ChatOpenAI` adapter. The backend validates the tool arguments before execution. It filters scope conflicts and sends up to 30 ambiguous listings per window for model review. Below 200 unique matches, the graph can widen the search twice within the approved cap and add related titles up to five total.
+The core design split is **LLM for language, Python for math**. The default model (Nebius `zai-org/GLM-5.3-Flash`, with per-request BYOK override) handles intent parsing, title planning, opening Adzuna query selection via a LangChain `@tool` bound through `ChatOpenAI`, ambiguous-title review (capped at 30/window), and skill extraction. The backend validates tool arguments before calling Adzuna, filters scope conflicts, deduplicates postings, and widens the window up to twice (30 → 60 → 90 days, up to 5 titles) if unique matches stay below 200.
 
-LangGraph `Send` schedules skill extraction in batches of up to 40 postings within a 28,000-byte input budget, with two concurrent batches per run. Python pools the results by posting ID and computes demand, employer counts, salary statistics, and confidence. The model synthesizes the report from verified facts, and the validated `MarketBrief` supplies both exports. [Architecture diagrams](PROJECT.md#architecture)
+For scale and reliability, LangGraph `Send` fans out skill extraction in batches of up to 40 postings within a 28,000-byte budget (max 2 concurrent batches) so large runs stay inside the context window. Python pools results by posting ID and computes all demand, employer, salary, and confidence metrics deterministically. To prevent hallucinated numbers, the server pre-renders verified factual clauses and the model only picks clause IDs to assemble the validated `MarketBrief` (which drives both JSON and Markdown exports); follow-up answers are similarly checked against saved figures. [Architecture diagrams](PROJECT.md#architecture)
 
 ## Human-in-the-loop
 
-Three `interrupt()` checkpoints pause execution and resume on the same `thread_id` via `Command(resume=...)` backed by `InMemorySaver` or Neon `PostgresSaver` (paired with a LangGraph `Store` for cross-run defaults like `preferred_currency` and `max_days`):
+Three `interrupt()` checkpoints pause the graph and resume on the same `thread_id` via `Command(resume=...)`, backed by `InMemorySaver` or Neon `PostgresSaver` plus a LangGraph `Store` for cross-run defaults (`preferred_currency`, `work_arrangement`, `max_days`):
 
-1. **Clarification (`clarify`):** On both chat and structured live runs, `assess_scope` validates real-world location/role clarity and pauses with 1–3 targeted questions plus clickable `choices` when inputs are generic (*"Engineer in Texas"*), non-existent (*"Wakanda"*), or mismatched; clear requests skip straight to planning. After 3 unresolved rounds, concrete examples are supplied.
-2. **Search-plan approval (`review_plan`):** Before calling Adzuna, the CSM reviews and can edit titles, location, country, lookback cap, and optional preferences.
-3. **Post-brief loop (`await_followup`):** Questions use the saved brief and evidence without additional Adzuna searches. A refinement starts from the selected brief and returns to plan approval for a new live search.
+1. **Clarification (`clarify`):** `assess_scope` validates role/location clarity and pauses with 1–3 targeted questions and clickable `choices` for generic (*"Engineer in Texas"*), invalid (*"Wakanda"*), or mismatched inputs; clear requests skip straight to planning. After 3 unresolved rounds, concrete examples are shown.
+2. **Search-plan approval (`review_plan`):** Pauses before hitting Adzuna so the CSM can edit titles, location, country, lookback cap, or preferences instead of burning API calls on a bad scope.
+3. **Post-brief loop (`await_followup`):** Q&A answers from saved brief evidence with zero extra Adzuna calls; refinements branch from the selected brief version back into `assess_scope` for a new live run. Failed model calls roll back thread history so the user can retry cleanly from the same checkpoint.
 
 ## Failure modes
 
-- **Adzuna ambiguity and short descriptions:** Broad search terms return noisy titles, forcing strict relevance rules (`outside semantic review limit` cap of 30/window) that favor precision over recall, while short descriptions depress extracted skill coverage.
-- **Model failures** — Required model steps allow up to three attempts. The app validates structured outputs against source evidence and verified metrics. Missing credentials or exhausted attempts surface a retryable LLM error at the applicable checkpoint.
-- **Low salary disclosure & no FX guessing:** Sparse employer-disclosed salaries and mixed currencies trigger Low confidence or withheld bands when `< 3` comparable observations exist, and outlook labels remain directional demand signals without candidate-supply data.
+- **Precision over recall on noisy Adzuna titles:** Broad queries return unrelated listings. Capping semantic review at 30 ambiguous postings per window keeps latency and token cost bounded, but drops valid matches in noisy markets (`outside semantic review limit`), and short Adzuna descriptions depress observed skill coverage.
+- **Whole-batch retries and conservative dedup:** Every extracted skill must appear verbatim in a quoted excerpt. One bad item triggers a retry of the whole 40-posting batch (3 attempts max, surfacing a retryable `502` if exhausted). Cross-ID deduplication is intentionally conservative, so heavily rewritten agency reposts can still be double-counted.
+- **Sparse pay and demand-only outlook:** Low employer salary disclosure and mixed currencies lead to Low confidence or withheld bands (`< 3` comparable observations) because I avoid guessing FX rates. Posting counts measure employer demand, not candidate supply, so hiring outlook stays directional.
 
 ## What's next
 
-Evaluate relevance classification and skill extraction against recruiter-labeled benchmark sets, add per-posting partial acceptance on skill retries instead of whole-batch rejection, and support multi-board job sources alongside scheduled Neon trend snapshots.
+With more time, I would benchmark relevance and skill extraction against a recruiter-labeled evaluation set, switch skill retries to per-posting partial acceptance instead of whole-batch rejection, and add multi-board job sources plus scheduled Neon snapshots to track market trends over time.

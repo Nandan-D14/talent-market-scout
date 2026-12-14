@@ -9,3 +9,5 @@ __pycache__/
 /frontend/node_modules/
 /frontend/dist/
 Joveo_Talent_Agent_Assessment.pdf
+graphify-out/
+.playwright-mcp/

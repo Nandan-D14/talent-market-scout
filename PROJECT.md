@@ -25,44 +25,94 @@ The app runs locally with either fictional sample postings or live Adzuna data. 
 
 ## Architecture
 
+### Main system architecture
+
 ```mermaid
 flowchart TD
-    User["User"] <--> UI["React · intake, plan review, and brief"]
-    UI <-->|"HTTP requests and SSE progress"| API["FastAPI"]
-    API --> Intake
-    Graph <-->|"Checkpoints and preferences"| Store[("Neon Postgres or in-memory storage")]
+    User["User"] --> UI["React app · frontend/src/main.tsx"]
+    UI <-->|"HTTP JSON · approval SSE"| API["FastAPI · backend/main.py"]
+    Vite["Vite · frontend/vite.config.ts"] -.->|"dev-only /api proxy"| API
+    UI <-->|"drafts · run cache · LLM config"| BrowserStore["Browser localStorage · frontend/src/storage.ts"]
 
-    subgraph Graph["LangGraph workflow"]
-        Intake["Interpret role and location"] --> Clear{"Request clear?"}
-        Clear -->|No| Clarify["Pause for clarification"]
-        Clarify --> Intake
-        Clear -->|Yes| Plan["Propose search plan"]
-        Plan -->|Live| Review["Pause for plan approval"]
-        Plan -->|Sample| Sample["Load fictional postings"]
-        Review --> Search["Select and run a LangChain search tool call"]
-        Search --> Filter["Filter and deduplicate postings"]
-        Filter --> Ready{"Below target with a wider window available?"}
-        Ready -->|Yes| Broaden["Widen the search window"]
-        Broaden --> Search
-        Ready -->|No| Batch["Extract skills in parallel with Send"]
-        Sample --> Batch
-        Batch --> Metrics["Compute pooled metrics in Python"]
-        Metrics --> Brief["Synthesize and validate the brief"]
-        Brief --> Followup["Pause for follow-up"]
-        Followup -->|Question| Answer["Answer from saved brief evidence"]
-        Answer --> Followup
-        Followup -->|Refinement| Intake
-    end
+    API -->|"invoke / resume"| Runtime["Compiled LangGraph runtime"]
+    Runtime -->|"RunResponse"| API
+    Runtime <-->|"checkpoints · preferences · thread summaries"| Persistence["LangGraph saver + Store · backend/persistence.py"]
 
-    Search --> Adzuna["Adzuna Jobs API"]
-    Intake -.-> Model["Nebius LLM by default"]
-    Search -.->|"Tool selection"| Model
-    Batch -.-> Model
-    Brief -.-> Model
-    Brief --> Exports["JSON and Markdown exports"]
+    API --> Workflow["StateGraph Workflow · backend/workflow.py"]
+    Runtime --> Workflow
+
+    Runtime -.->|"model calls"| LLM["OpenAI-compatible model client · backend/model.py"]
+    Workflow -->|"job search"| AdzunaTool["Adzuna tool · backend/adzuna.py"]
+    AdzunaTool -->|"HTTPX request"| Adzuna["Adzuna Jobs API"]
+
+    Workflow --> Artifacts["Artifacts held in workflow state"]
+    API --> Exports["JSON / Markdown export routes"]
+    Artifacts --> Exports
+    Exports --> UI
+
+    API -.->|"serves frontend/dist when present"| UI
+
+    classDef frontend fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef backend fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef workflow fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:3px
+    classDef storage fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef external fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2px
+
+    class User,UI,Vite frontend
+    class API,Runtime,Exports backend
+    class Workflow,Artifacts workflow
+    class BrowserStore,Persistence storage
+    class LLM,AdzunaTool,Adzuna external
 ```
 
-The diagram shows the main path when postings are available. A search with zero postings skips skill batching and goes directly to aggregation. The [graph routing diagram](#graph-routing) shows recovery paths.
+The model client is called at scope assessment, search planning, title selection, broadening, batched skill extraction, brief synthesis, and follow-up answers. The Adzuna client supports 19 countries. The browser stores drafts, the cached run, and any user-supplied provider key; the server keeps keys for one request only.
+
+### StateGraph workflow
+
+```mermaid
+flowchart TD
+    Scope["assess_scope"] --> Questions{"Clarification needed?"}
+    Questions -->|Yes| Clarify["clarify · interrupt"]
+    Clarify --> Scope
+    Questions -->|No| Plan["plan_search"]
+    Plan --> Source{"Posting source?"}
+
+    Source -->|Adzuna| Approval["review_plan · interrupt"]
+    Approval --> Search["search_adzuna"]
+    Search --> Relevance["evaluate_relevance"]
+    Relevance --> Expand{"Below target and another window allowed?"}
+    Expand -->|Yes| Broaden["broaden_search"]
+    Broaden --> Search
+    Expand -->|No| Dispatch["dispatch_batches"]
+
+    Source -->|Sample| Sample["load_sample_postings"]
+    Sample --> Dispatch
+
+    Dispatch -->|Batches up to 40| Extract["analyze_batch · skill extraction"]
+    Dispatch -->|No postings| Metrics["aggregate_metrics"]
+    Dispatch -->|Live search error| Approval
+    Extract --> Metrics
+
+    Metrics --> Brief["build_brief · MarketBrief + versioned artifacts"]
+    Brief --> Followup["await_followup · interrupt"]
+    Followup --> Handle["handle_followup"]
+    Handle -->|Q&A| Followup
+    Handle -->|Refine search| Scope
+
+    classDef start fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef process fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef interrupt fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2px
+    classDef output fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+
+    class Scope start
+    class Plan,Search,Relevance,Broaden,Sample,Dispatch,Extract,Metrics,Handle process
+    class Questions,Source,Expand decision
+    class Clarify,Approval,Followup interrupt
+    class Brief output
+```
+
+The workflow diagram shows the main path and the live-search recovery. A search with zero postings skips skill batching and goes directly to aggregation. Sample runs skip plan approval. The [graph routing diagram](#graph-routing) lists every compiled edge, including the model-failure paths.
 
 ### Graph state
 
@@ -74,11 +124,15 @@ The diagram shows the main path when postings are available. A search with zero 
 | `proposed_search`, `approved_search` | Snapshots used to show the original proposal and approved edits |
 | `search_attempts` | Queries used, broadening count, results per attempt, and any API errors |
 | `postings` | Unique relevant postings and evidence references, including source IDs and links when available |
-| `expansion_count`, `seen_ids` | Search window index and previously examined IDs |
+| `expansion_count`, `seen_ids`, `broadening_notes` | Search window index, previously examined IDs, and notes for each widening |
 | `candidates`, `title_matches`, `exclusions` | Current review set, per-posting votes and reasons for exclusions |
+| `source`, `llm_error`, `search_error` | Posting source (`sample` or `adzuna`) and any failure that redirects the graph to plan review |
 | `batch_extractions`, `draft_brief` | Parallel evidence and the validated aggregate awaiting interpretation |
 | `artifacts`, `active_artifact_id` | Versioned briefs and the selected refinement context |
 | `brief` | Validated market brief used to produce both downloads |
+| `chat`, `history`, `notices`, `questions` | Conversation turns, surfaced notices, and the pending clarification questions |
+| `clarification_rounds`, `followup_message`, `followup_action`, `followup_requests` | Clarification depth, the pending follow-up, its routing (`qa` or `refine_search`), and request IDs used to make retries idempotent |
+| `applied_preferences`, `clarify_rollback`, `followup_rollback`, `phase`, `window_override` | Remembered preferences applied to the plan, snapshots restored after a failed model call, the run phase, and an approved window override |
 
 ### Frontend and backend boundary
 
@@ -88,9 +142,18 @@ In the agent flow, FastAPI starts a run and returns its thread ID along with any
 
 After live plan approval, FastAPI streams server-sent events for search, relevance review, search expansion, batch progress, aggregation, and synthesis. React shows the events beside the approved plan and opens the brief when the stream completes. See [the API overview](README.md#backend-api-overview).
 
+### Safety and concurrency controls
+
+- **Per-request model settings.** A browser-supplied provider key, model, and endpoint apply to one request only. The server holds them in a request-scoped context, so concurrent runs cannot see each other's settings.
+- **Endpoint validation.** A custom endpoint must be public `https`. The server rejects localhost, internal names, embedded credentials, and non-public IP addresses.
+- **Input handling.** Every model prompt treats job text and user messages as data, not instructions. The model can only select an approved title, and the server checks that choice before calling Adzuna.
+- **Grounded output.** The brief text is assembled from clauses the server renders from verified metrics, and the model only picks clause IDs. A follow-up answer is rejected when it contains a number the saved brief cannot support.
+- **Thread serialisation.** Resumes on one thread ID run under a striped lock, so two requests cannot resume the same thread at once while other threads continue.
+- **Failure recovery.** When a required model step fails after its retries, a live run returns to plan review with the error, and a sample run ends. The thread history is restored to its prior state so the user can retry.
+
 ### Class diagram
 
-The conceptual types show what the graph carries between nodes and what the final brief exposes. The typed graph state holds the validated request, collected evidence, and analysis for one run.
+The conceptual types show what the graph carries between nodes and what the final brief exposes. The typed graph state holds the validated request, collected evidence, and analysis for one run. Field lists show the fields used in routing and analysis; the models also carry request context such as role, location, seniority, work arrangement, preferred currency, and generation time.
 
 ```mermaid
 classDiagram
@@ -111,13 +174,18 @@ classDiagram
         str[] titles
         str country
         str location
+        str seniority
+        str work_arrangement
+        str preferred_currency
         int lookback_days
         int max_days
         int target_postings
+        str rationale
     }
     class SearchAttempt {
         str title_query
         int lookback_days
+        str query_source
         int new_relevant_postings
         int api_total_count
         str error
@@ -133,12 +201,17 @@ classDiagram
     class BriefArtifact {
         str id
         int version
+        str title
+        str created_at
         SearchPlan approved_plan
+        SearchAttempt[] search_attempts
         MarketBrief brief
         str brief_markdown
     }
     class MarketBrief {
         str summary
+        int posting_count
+        int analysis_window_days
         DemandMetrics demand
         CompensationMetrics compensation
         SkillCount[] top_skills
@@ -146,6 +219,7 @@ classDiagram
         Recommendations recommendations
         HiringOutlook hiring_outlook
         RunNotes run_notes
+        PostingEvidence[] evidence_postings
     }
     class Insight {
         str finding
@@ -157,6 +231,7 @@ classDiagram
     RunState --> "0..*" JobPosting
     RunState --> "0..*" BriefArtifact
     BriefArtifact *-- "1" MarketBrief
+    BriefArtifact --> "0..*" SearchAttempt
     MarketBrief *-- "0..*" Insight
 ```
 
