@@ -11,7 +11,7 @@ from backend.main import app
 from backend.model import BriefSynthesis, analysis_batches, answer_followup_llm, extract_batch_skills, summarize_brief
 from backend.relevance import best_title, classify_ambiguous, conflicts, identity_keys
 from backend.test.llm_fakes import mock_llm_pipeline
-from backend.workflow import workflow
+from backend.runs.graph import workflow
 
 
 class MarketQualityTest(TestCase):
@@ -80,22 +80,24 @@ class MarketQualityTest(TestCase):
         self.assertTrue(identity_keys(a, "Dallas") & identity_keys(b, "Dallas"))
         self.assertFalse(identity_keys(a, "Dallas") & identity_keys(b, "Austin"))
 
-    def test_clarification_options_and_sample_city_alias(self):
+    def test_clarification_options_and_live_city_alias(self):
         with mock_llm_pipeline():
             run = self.client.post("/api/runs", json={"message": "Engineer in Texas"}).json()
             for _ in range(3):
                 run = self.client.post(f"/api/runs/{run['thread_id']}/resume", json={"message": "not sure"}).json()
             self.assertIn("Civil Engineer", run["questions"][0]["choices"])
-            sample = self.client.post("/api/runs", json={"role": "Data Analyst", "location": "Bengaluru"}).json()
-            self.assertEqual(sample["brief"]["posting_count"], 3)
+            live = self.client.post("/api/runs", json={"role": "Data Analyst", "location": "Bengaluru"}).json()
+            self.assertEqual(live["source"], "adzuna")
+            self.assertEqual(live["status"], "needs_approval")
+            self.assertEqual(live["search_plan"]["location"], "Bangalore")
 
     def test_semantic_match_requires_approved_title_and_quote(self):
         job = JobPosting(source_id="1", title="Reporting Specialist", description="Analyze business data")
         plan = {"titles": ["Data Analyst"]}
         match = {"id": "1", "title": "Data Analyst", "excerpt": "Analyze business data"}
         with (
-            patch("backend.model.model_settings", return_value=object()),
-            patch("backend.relevance.complete", side_effect=[
+            patch("backend.model.config.model_settings", return_value=object()),
+            patch("backend.model.client.complete", side_effect=[
                 json.dumps({"matches": [match | {"title": "Invented"}]}),
                 json.dumps({"matches": [match]}),
             ]),
@@ -119,8 +121,8 @@ class MarketQualityTest(TestCase):
         with (
             mock_llm_pipeline(),
             patch("backend.adzuna.fetch_page", return_value=jobs),
-            patch("backend.workflow.choose_search_title", side_effect=["Data Analyst", "BI Analyst", "BI Analyst"]) as choose,
-            patch("backend.workflow.summarize_brief", return_value=synthesis),
+            patch("backend.runs.search.choose_search_title", side_effect=["Data Analyst", "BI Analyst", "BI Analyst"]) as choose,
+            patch("backend.runs.report.summarize_brief", return_value=synthesis),
         ):
             result = self.approve(["Data Analyst", "BI Analyst"])
         self.assertEqual([call.args[1]["days"] for call in choose.call_args_list], [30, 60, 90])
@@ -142,8 +144,8 @@ class MarketQualityTest(TestCase):
             plan = self.client.post(url + "/followup", json={"message": "Widen to 60 days"}).json()["search_plan"]
             self.assertEqual((plan["location"], plan["max_days"]), ("Austin", 60))
         with (
-            patch("backend.model.model_settings", return_value=object()),
-            patch("backend.model.complete", return_value="Median salary was $999,999.") as model,
+            patch("backend.model.config.model_settings", return_value=object()),
+            patch("backend.model.client.complete", return_value="Median salary was $999,999.") as model,
         ):
             self.assertIsNone(answer_followup_llm({"question": "Does it pay 999999?", "posting_count": 3}))
             self.assertEqual(model.call_count, 3)
@@ -159,8 +161,8 @@ class MarketQualityTest(TestCase):
         verified = {}
         claim = {"name": "SQL", "priority": "required", "excerpt": "SQL required."}
         with (
-            patch("backend.model.model_settings", return_value=object()),
-            patch("backend.model.complete", side_effect=[
+            patch("backend.model.config.model_settings", return_value=object()),
+            patch("backend.model.client.complete", side_effect=[
                 json.dumps({"postings": [{"id": "0", "skills": [claim | {"name": "Docker"}]}]}),
                 json.dumps({"postings": [{"id": "0", "skills": [claim]}]}),
             ]),
@@ -183,7 +185,7 @@ class MarketQualityTest(TestCase):
         swapped = valid | {"compensation_finding": {"fact": "volume"}}
         with (
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "zai-org/GLM-5.3-Flash"}),
-            patch("backend.model.complete", side_effect=[json.dumps(bad), json.dumps(swapped), json.dumps(valid)]) as model,
+            patch("backend.model.client.complete", side_effect=[json.dumps(bad), json.dumps(swapped), json.dumps(valid)]) as model,
         ):
             result = summarize_brief(evidence)
             assert result is not None

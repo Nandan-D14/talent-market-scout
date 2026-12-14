@@ -1,6 +1,6 @@
 # Sample reports
 
-The [current example](verified-sample-data-analyst/brief.md) uses the application's three fictional Bangalore postings and a real LLM call. Its [JSON export](verified-sample-data-analyst/brief.json) includes each salary calculation. The three included annual amounts are INR 1,050,000, 1,200,000 and 1,550,000. Inclusive interpolation gives a middle 50% of INR 1,125,000–1,375,000.
+The [worked salary example](verified-sample-data-analyst/brief.md) uses three fictional Bangalore postings from the application's former sample mode and a real LLM call. Its [JSON export](verified-sample-data-analyst/brief.json) includes each salary calculation. The three included annual amounts are INR 1,050,000, 1,200,000 and 1,550,000. Inclusive interpolation gives a middle 50% of INR 1,125,000–1,375,000.
 
 ## Captured live runs
 

@@ -42,7 +42,7 @@ class StreamingApprovalTest(TestCase):
             TestClient(app) as client,
             patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"}),
             patch("backend.adzuna.fetch_page", return_value=SearchPage(count=0, results=[])) as fetch,
-            patch("backend.workflow.validate_search_location") as validate,
+            patch("backend.runs.execution.validate_search_location") as validate,
         ):
             run = client.post("/api/runs", json={"message": "Data Analyst in Bangalore"}).json()
             url = f"/api/runs/{run['thread_id']}/approve"

@@ -9,11 +9,11 @@ from backend.main import app
 from backend.test.llm_fakes import _fake_brief_synthesis
 from backend.model import (
     ModelSettings,
-    _supports_reasoning_effort,
+    supports_reasoning_effort,
     build_model_override,
     validate_base_url,
 )
-from backend.workflow import workflow
+from backend.runs.graph import workflow
 
 
 class ByokValidationTest(TestCase):
@@ -67,18 +67,18 @@ class ByokValidationTest(TestCase):
             ),
         )
 
-    def test_supports_reasoning_effort(self) -> None:
-        self.assertTrue(_supports_reasoning_effort(ModelSettings(
+    def testsupports_reasoning_effort(self) -> None:
+        self.assertTrue(supports_reasoning_effort(ModelSettings(
             model="zai-org/GLM-5.3-Flash",
             api_key="k",
             base_url="https://api.tokenfactory.us-north1.nebius.com/v1",
         )))
-        self.assertFalse(_supports_reasoning_effort(ModelSettings(
+        self.assertFalse(supports_reasoning_effort(ModelSettings(
             model="gpt-4o-mini",
             api_key="k",
             base_url="https://api.openai.com/v1",
         )))
-        self.assertFalse(_supports_reasoning_effort(ModelSettings(
+        self.assertFalse(supports_reasoning_effort(ModelSettings(
             model="gemini-2.5-flash",
             api_key="k",
             base_url="https://generativelanguage.googleapis.com/v1beta/openai",
@@ -209,8 +209,8 @@ class ByokPropagationTest(TestCase):
 
         with (
             TestClient(app) as client,
-            patch("backend.model.request_completion", side_effect=fake_completion),
-            patch("backend.model.ChatOpenAI") as chat,
+            patch("backend.model.client.request_completion", side_effect=fake_completion),
+            patch("backend.runs.search_tools.ChatOpenAI") as chat,
             patch("backend.adzuna.fetch_page", return_value=jobs_page),
         ):
             model = chat.return_value.bind_tools.return_value.invoke

@@ -11,7 +11,7 @@ from backend.followup import (
     fallback_classify_followup,
 )
 from backend.main import app
-from backend.test.llm_fakes import mock_llm_pipeline
+from backend.test.llm_fakes import approve_live_plan, mock_llm_pipeline
 
 
 class FollowUpAndArtifactTest(TestCase):
@@ -26,13 +26,16 @@ class FollowUpAndArtifactTest(TestCase):
     def test_refine_older_artifact_and_replay_followup(self) -> None:
         with mock_llm_pipeline(), TestClient(app) as client:
             first = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"}).json()
+            first = approve_live_plan(client, first)
             url = f"/api/runs/{first['thread_id']}/followup"
             invalid = {"message": "Who is hiring?", "active_artifact_id": "brief-99"}
             self.assertEqual(client.post(url, json=invalid).status_code, 404)
             second = client.post(url, json={"message": "Civil Engineer in Dallas"}).json()
+            second = approve_live_plan(client, second)
             self.assertEqual(second["brief"]["location"], "Dallas")
             payload = {"message": "Widen to 90 days", "active_artifact_id": "brief-1", "request_id": "retry-1"}
             third = client.post(url, json=payload).json()
+            third = approve_live_plan(client, third)
             self.assertEqual(third["brief"]["location"], "Bangalore")
             self.assertEqual(third["brief"]["role"], "Data Analyst")
             self.assertEqual(len(third["artifacts"]), 3)
@@ -42,6 +45,7 @@ class FollowUpAndArtifactTest(TestCase):
     def test_fallback_classifier_distinguishes_qa_refine_and_cross_brief_compare(self) -> None:
         with mock_llm_pipeline(), TestClient(app) as client:
             run = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"}).json()
+            run = approve_live_plan(client, run)
         brief = MarketBrief.model_validate(run["brief"])
         artifacts = run["artifacts"]
 
@@ -68,7 +72,7 @@ class FollowUpAndArtifactTest(TestCase):
             "qa",
         )
 
-    def test_sample_followup_qa_preserves_artifact_and_guards_invalid_states(self) -> None:
+    def test_live_followup_qa_preserves_artifact_and_guards_invalid_states(self) -> None:
         with (
             mock_llm_pipeline(),
             TestClient(app) as client,
@@ -80,8 +84,9 @@ class FollowUpAndArtifactTest(TestCase):
                 409,
             )
 
-            # Completed sample run produces brief-1 artifact and supports follow-up Q&A
+            # Completed live run produces brief-1 artifact and supports follow-up Q&A
             run = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"}).json()
+            run = approve_live_plan(client, run)
             self.assertEqual(run["status"], "completed")
             self.assertEqual(len(run["artifacts"]), 1)
             self.assertEqual(run["active_artifact_id"], "brief-1")
@@ -245,7 +250,7 @@ class FollowUpAndArtifactTest(TestCase):
                 "NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test",
                 "ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test",
             }),
-            patch("backend.workflow.choose_search_title", return_value="Data Analyst"),
+            patch("backend.runs.search.choose_search_title", return_value="Data Analyst"),
             patch("backend.adzuna.fetch_page", return_value=SearchPage(
                 count=5,
                 results=[{
@@ -255,9 +260,9 @@ class FollowUpAndArtifactTest(TestCase):
                     "company": {"display_name": "Acme"},
                 }],
             )),
-            patch("backend.workflow.extract_batch_skills", return_value=({"j1": ["SQL", "Python"]}, None)),
-            patch("backend.followup.classify_followup_llm", return_value='{"action":"qa","reset_request":false}'),
-            patch("backend.followup.answer_followup_llm", return_value="Acme posted 1 Data Analyst role requiring SQL and Python."),
+            patch("backend.runs.report.extract_batch_skills", return_value=({"j1": ["SQL", "Python"]}, None)),
+            patch("backend.followup.routing.classify_followup_llm", return_value='{"action":"qa","reset_request":false}'),
+            patch("backend.followup.answer.answer_followup_llm", return_value="Acme posted 1 Data Analyst role requiring SQL and Python."),
         ):
             start = client.post("/api/runs", json={"role": "Data Analyst", "location": "Austin", "country": "us"}).json()
             done = client.post(

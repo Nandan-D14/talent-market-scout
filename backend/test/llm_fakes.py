@@ -339,9 +339,36 @@ def mock_llm_pipeline():
     try:
         with (
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test-nebius-key", "NEBIUS_MODEL": "zai-org/GLM-5.3-Flash"}),
-            patch("backend.model.request_completion", side_effect=fake_request_completion),
-            patch("backend.model.ChatOpenAI", _FakeChat),
+            patch("backend.model.client.request_completion", side_effect=fake_request_completion),
+            patch("backend.runs.search_tools.ChatOpenAI", _FakeChat),
         ):
             yield
     finally:
         _IN_FAKE_LLM.reset(token)
+
+
+def approve_live_plan(client, run: dict, *, headers: dict[str, str] | None = None) -> dict:
+    from backend.adzuna import SearchPage
+
+    assert run["status"] == "needs_approval", run
+    plan = run["search_plan"]
+    approval = {
+        key: plan[key]
+        for key in ("titles", "location", "country", "max_days", "seniority", "work_arrangement", "preferred_currency")
+    }
+    page = SearchPage.model_validate({
+        "count": 1,
+        "results": [{
+            "id": "job-1",
+            "title": plan["title_query"],
+            "description": "Work with SQL and PostgreSQL.",
+            "company": {"display_name": "Apex Analytics"},
+        }],
+    })
+    with (
+        patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"}),
+        patch("backend.adzuna.fetch_page", return_value=page),
+    ):
+        response = client.post(f"/api/runs/{run['thread_id']}/approve", json=approval, headers=headers)
+    assert response.status_code == 200, response.text
+    return response.json()
