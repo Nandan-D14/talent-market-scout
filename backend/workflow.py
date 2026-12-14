@@ -6,6 +6,7 @@ from typing import Annotated, Literal, TypedDict
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Response
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send, interrupt
@@ -629,6 +630,13 @@ builder.add_conditional_edges(
 builder.add_edge("analyze_batch", "build_brief")
 builder.add_edge("build_brief", END)
 workflow = builder.compile(checkpointer=InMemorySaver())
+
+
+def configure_checkpointer(checkpointer: BaseCheckpointSaver) -> None:
+    global workflow
+    workflow = builder.compile(checkpointer=checkpointer)
+
+
 # Serialize competing resumes for one thread without blocking unrelated live searches.
 resume_locks = [Lock() for _ in range(128)]
 
@@ -689,6 +697,15 @@ def continue_run(thread_id: str, payload: Approval | ChatAnswer | ClarificationA
                 raise HTTPException(422, "Provide answers for the pending clarification fields")
         state = workflow.invoke(Command(resume=updates), config)
     return run_response(thread_id, state)
+
+
+@router.get("/{thread_id}")
+def get_run(thread_id: str) -> RunResponse:
+    config = {"configurable": {"thread_id": thread_id}}
+    snapshot = workflow.get_state(config)
+    if not snapshot.values:
+        raise HTTPException(404, "Run not found")
+    return run_response(thread_id, snapshot.values)
 
 
 @router.post("/{thread_id}/resume")

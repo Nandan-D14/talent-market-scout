@@ -12,6 +12,11 @@ from backend.model import summarize_brief
 
 
 class WorkflowTest(TestCase):
+    def setUp(self) -> None:
+        env_patch = patch.dict("os.environ", {"DATABASE_URL": "", "DATABASE_URL_UNPOOLED": ""})
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+
     def test_clear_request_returns_sample_brief_and_exports(self) -> None:
         with TestClient(app) as client, patch("backend.workflow.summarize_brief", return_value=None):
             response = client.post("/api/runs", json={
