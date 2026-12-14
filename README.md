@@ -36,6 +36,16 @@ curl -fsS http://localhost:3000/api/health
 
 From `frontend/`, run `npm run build` to verify the production frontend bundle.
 
+## Deploy to Google Cloud Run
+
+The root Dockerfile builds the React frontend and packages it with FastAPI. The service serves the UI at `/` and the API at `/api` on the same URL.
+
+1. Enable billing, Cloud Run, Cloud Build, Artifact Registry, and Secret Manager in the target GCP project.
+2. In Cloud Run, create a service using continuous deployment from a repository. Choose **Cloud Build**, authorize the GitHub integration for this repository, and set the branch expression to `^main$`. Use the root `Dockerfile` with the repository root as its build context. Merge the Dockerfile to `main` before the first build. [Google Cloud setup](https://docs.cloud.google.com/run/docs/continuous-deployment)
+3. Add `OPENROUTER_MODEL` as a runtime environment variable. Store `OPENROUTER_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in Secret Manager, and expose them as environment variables of the same names. For persistent checkpoints, also set `DATABASE_URL` and, if applicable, `DATABASE_URL_UNPOOLED`. Grant the runtime service account Secret Manager Secret Accessor on those secrets. [Configure secrets](https://docs.cloud.google.com/run/docs/configuring/services/secrets)
+4. Use request-based billing and zero minimum instances for a low-traffic demo. Keep the service at one maximum instance when using in-memory checkpoints, which reset when the instance stops. Choose public access if reviewers need to open the URL without a Google account.
+5. Open the service URL and `/api/health`, then verify a brief and both downloads. For subsequent releases, merge `developer` into `main`. Pushes to `developer` do not match the deployment trigger.
+
 ## GitHub checks and releases
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests and builds the frontend on pull requests to `main` and pushes to `main`. Run the backend check locally with `uv run --locked python -m unittest discover -s backend/test -v`.
@@ -52,6 +62,8 @@ Use [`.env.example`](.env.example) as a reference for configuring `.env` in the 
 | `OPENROUTER_MODEL` | OpenRouter model ID that supports tool calling |
 | `ADZUNA_APP_ID` | Adzuna application ID. `ADZUNA_ID` also works. |
 | `ADZUNA_APP_KEY` | Adzuna application key. `ADZUNA_API_KEY` also works. |
+| `DATABASE_URL` | Optional Neon Postgres pooled connection string for persistent LangGraph checkpoints. Falls back to in-memory checkpoints when unset. |
+| `DATABASE_URL_UNPOOLED` | Optional Neon Postgres direct connection string used once at startup to run checkpoint schema setup. |
 
 Git ignores `.env`. The model receives the request, previous hiring details, and pending questions for interpretation. The user can answer several questions at once. The agent infers the country when possible and asks about missing or ambiguous details. OpenRouter also selects the first approved title through a LangChain tool and can summarize aggregate results.
 
@@ -82,7 +94,7 @@ The backend matches all query words against listing titles and deduplicates by A
 
 Send `{"message":"Data Analyst in Bangalore","source":"sample"}` for fictional data. The original structured API accepts `{"role":"Data Analyst","location":"Bangalore"}` for sample data and adds `"country":"in"` for live review. Structured requests use field-specific answers such as `{"role":"Civil Engineer","location":"Dallas"}` on the resume endpoint. Only live searches require approval.
 
-LangGraph checkpoints are in memory until the backend restarts. The graph analyzes batches of 25 postings with up to two workers. Skill extraction currently uses keyword matches, and the brief ranks skills after merging batch counts.
+When `DATABASE_URL` is configured, LangGraph checkpoints persist to Neon Postgres across backend restarts and can be retrieved with `GET /api/runs/{thread_id}` (otherwise checkpoints stay in memory until restart). The graph analyzes batches of 15 postings with up to two workers. Skill extraction uses the configured model with keyword fallback, and the brief ranks skills after merging batch counts.
 
 ## Planned workflow
 
