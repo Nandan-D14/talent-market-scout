@@ -1,0 +1,101 @@
+{
+  "scenario": "Ambiguous request (pauses for clarification, resumes same thread, edits plan location Dallas -> Austin, fetches live Adzuna postings)",
+  "initial_request": {
+    "message": "Engineer in Texas",
+    "source": "adzuna"
+  },
+  "thread_id": "92d63538-7e8a-4f8b-93d5-7de41b00b15b",
+  "clarification_questions": [
+    {
+      "choices": [
+        "Software Engineer",
+        "Mechanical Engineer",
+        "Data Engineer",
+        "DevOps Engineer"
+      ],
+      "field": "role",
+      "prompt": "\"Engineer\" is too generic — what kind of engineer do you need, e.g. Software Engineer?"
+    },
+    {
+      "choices": [
+        "Austin",
+        "Dallas",
+        "Houston",
+        "Whole state"
+      ],
+      "field": "location",
+      "prompt": "Texas is a whole state — do you want a specific city or the entire state?"
+    }
+  ],
+  "clarification_reply": {
+    "message": "Civil Engineer in Dallas"
+  },
+  "proposed_plan": {
+    "title_query": "Civil Engineer",
+    "titles": [
+      "Civil Engineer"
+    ],
+    "location": "Dallas",
+    "country": "us",
+    "seniority": null,
+    "work_arrangement": null,
+    "preferred_currency": null,
+    "lookback_days": 30,
+    "max_days": 60,
+    "target_postings": 200
+  },
+  "approved_plan_edited": {
+    "titles": [
+      "Civil Engineer"
+    ],
+    "location": "Austin",
+    "country": "us",
+    "max_days": 90
+  },
+  "notices": [],
+  "search_attempts": [
+    {
+      "title_query": "Civil Engineer",
+      "lookback_days": 30,
+      "query_source": "model",
+      "new_relevant_postings": 23,
+      "api_total_count": 190,
+      "error": null
+    },
+    {
+      "title_query": "Structural Engineer",
+      "lookback_days": 60,
+      "query_source": "model",
+      "new_relevant_postings": 24,
+      "api_total_count": 225,
+      "error": null
+    },
+    {
+      "title_query": "Civil Engineer",
+      "lookback_days": 60,
+      "query_source": "planned",
+      "new_relevant_postings": 22,
+      "api_total_count": 338,
+      "error": null
+    },
+    {
+      "title_query": "Structural Engineer",
+      "lookback_days": 90,
+      "query_source": "model",
+      "new_relevant_postings": 18,
+      "api_total_count": 270,
+      "error": null
+    },
+    {
+      "title_query": "Civil Engineer",
+      "lookback_days": 90,
+      "query_source": "planned",
+      "new_relevant_postings": 19,
+      "api_total_count": 422,
+      "error": null
+    }
+  ],
+  "summary_source": "llm",
+  "skill_extraction_method": "llm",
+  "posting_count": 106
+}

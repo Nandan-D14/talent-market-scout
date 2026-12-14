@@ -1,0 +1,89 @@
+{
+  "scenario": "Clear request (skips clarification, approves plan, fetches live Adzuna postings)",
+  "request": {
+    "message": "Data Analyst in Bangalore",
+    "source": "adzuna"
+  },
+  "thread_id": "a390c433-49f9-4247-b878-d248daf52327",
+  "clarification_questions": [],
+  "proposed_plan": {
+    "title_query": "Data Analyst",
+    "titles": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Data Analyst (Analytics)"
+    ],
+    "location": "Bangalore",
+    "country": "in",
+    "seniority": null,
+    "work_arrangement": null,
+    "preferred_currency": null,
+    "lookback_days": 30,
+    "max_days": 90,
+    "target_postings": 200
+  },
+  "approved_plan": {
+    "titles": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Data Analyst (Analytics)"
+    ],
+    "location": "Bangalore",
+    "country": "in",
+    "max_days": 60
+  },
+  "notices": [],
+  "search_attempts": [
+    {
+      "title_query": "Data Analyst",
+      "lookback_days": 30,
+      "query_source": "model",
+      "new_relevant_postings": 66,
+      "api_total_count": 202,
+      "error": null
+    },
+    {
+      "title_query": "Business Data Analyst",
+      "lookback_days": 30,
+      "query_source": "planned",
+      "new_relevant_postings": 0,
+      "api_total_count": 55,
+      "error": null
+    },
+    {
+      "title_query": "Data Analyst (Analytics)",
+      "lookback_days": 30,
+      "query_source": "planned",
+      "new_relevant_postings": 0,
+      "api_total_count": 9,
+      "error": null
+    },
+    {
+      "title_query": "Data Analyst",
+      "lookback_days": 60,
+      "query_source": "model",
+      "new_relevant_postings": 29,
+      "api_total_count": 295,
+      "error": null
+    },
+    {
+      "title_query": "Business Data Analyst",
+      "lookback_days": 60,
+      "query_source": "planned",
+      "new_relevant_postings": 0,
+      "api_total_count": 85,
+      "error": null
+    },
+    {
+      "title_query": "Data Analyst (Analytics)",
+      "lookback_days": 60,
+      "query_source": "planned",
+      "new_relevant_postings": 0,
+      "api_total_count": 13,
+      "error": null
+    }
+  ],
+  "summary_source": "llm",
+  "skill_extraction_method": "llm",
+  "posting_count": 95
+}

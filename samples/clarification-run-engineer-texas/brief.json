@@ -1,0 +1,2151 @@
+{
+  "role": "Civil Engineer",
+  "location": "Austin",
+  "seniority": null,
+  "work_arrangement": null,
+  "preferred_currency": null,
+  "source": "adzuna",
+  "posting_count": 106,
+  "posting_shortfall": 94,
+  "skills": {
+    "bridge load rating": 2,
+    "Civil 3D": 2,
+    "stormwater": 2,
+    "structural analysis": 2,
+    "3D-printed building systems": 1,
+    "accident reconstruction": 1,
+    "additive construction": 1,
+    "bridges": 1,
+    "concrete": 1,
+    "drainage design": 1,
+    "EIT": 1,
+    "electrical plans": 1,
+    "erosion control": 1,
+    "fire origin and cause": 1,
+    "hydraulic modeling": 1,
+    "land development": 1,
+    "NBIS": 1,
+    "PE": 1,
+    "pipeline design": 1,
+    "Revit": 1,
+    "roadway design": 1,
+    "silicon photonics": 1,
+    "steel": 1,
+    "storm water management": 1,
+    "structural calculations and analysis": 1
+  },
+  "summary": "Austin's Civil Engineer market shows 106 unique relevant postings over 90 days via Adzuna, with steady recent activity (31 posted in the last 30 days) across 59 distinct employers. Employer-disclosed pay covers 34.9% of postings, with a median of USD 112,500. Skill demand is fragmented, with bridge load rating, Civil 3D, stormwater, and structural analysis each appearing in only 1.9% of postings.",
+  "summary_source": "llm",
+  "analysis_window_days": 90,
+  "demand": {
+    "posting_count": 106,
+    "target_postings": 200,
+    "posting_shortfall": 94,
+    "api_reported_count": 422,
+    "work_arrangement_matches": null,
+    "source": "adzuna",
+    "analysis_window_days": 90,
+    "recency": {
+      "dated_postings": 106,
+      "undated_postings": 0,
+      "last_7_days": 16,
+      "last_30_days": 31,
+      "older_than_30_days": 75,
+      "earliest_date": "2026-09-16",
+      "latest_date": "2026-12-14",
+      "share_last_7_days": 0.1509,
+      "share_last_30_days": 0.2925
+    },
+    "top_employers": [
+      {
+        "name": "Gpac",
+        "count": 14,
+        "share": 0.1321
+      },
+      {
+        "name": "Jacobs",
+        "count": 6,
+        "share": 0.0566
+      },
+      {
+        "name": "ICON",
+        "count": 5,
+        "share": 0.0472
+      },
+      {
+        "name": "CDM Smith",
+        "count": 4,
+        "share": 0.0377
+      },
+      {
+        "name": "KPFF Consulting Engineers",
+        "count": 4,
+        "share": 0.0377
+      }
+    ],
+    "known_employer_count": 106,
+    "unique_employer_count": 59
+  },
+  "compensation": {
+    "analyzed_postings": 106,
+    "disclosed_count": 37,
+    "predicted_excluded_count": 69,
+    "disclosure_rate": 0.3491,
+    "comparable_count": 37,
+    "excluded_incomparable_count": 0,
+    "currency": "USD",
+    "pay_period": "annual",
+    "median": 112500.0,
+    "p25": 99965.0,
+    "p75": 125000.0,
+    "min_observed": 46500.0,
+    "max_observed": 275000.0,
+    "withheld_reason": null,
+    "conversion_assumptions": [
+      "Salary ranges use the midpoint of the stated minimum and maximum.",
+      "Structured salary fields without an explicit pay period were treated as annual.",
+      "Excluded 69 Adzuna-predicted salary estimate(s) from employer-disclosed pay.",
+      "Retained 2 unusually distant salary observation(s) beyond the outer IQR fences."
+    ]
+  },
+  "top_skills": [
+    {
+      "skill": "bridge load rating",
+      "count": 2,
+      "share": 0.0189
+    },
+    {
+      "skill": "Civil 3D",
+      "count": 2,
+      "share": 0.0189
+    },
+    {
+      "skill": "stormwater",
+      "count": 2,
+      "share": 0.0189
+    },
+    {
+      "skill": "structural analysis",
+      "count": 2,
+      "share": 0.0189
+    },
+    {
+      "skill": "3D-printed building systems",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "accident reconstruction",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "additive construction",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "bridges",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "concrete",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "drainage design",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "EIT",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "electrical plans",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "erosion control",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "fire origin and cause",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "hydraulic modeling",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "land development",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "NBIS",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "PE",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "pipeline design",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "Revit",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "roadway design",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "silicon photonics",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "steel",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "storm water management",
+      "count": 1,
+      "share": 0.0094
+    },
+    {
+      "skill": "structural calculations and analysis",
+      "count": 1,
+      "share": 0.0094
+    }
+  ],
+  "insights": [
+    {
+      "category": "demand",
+      "title": "Hiring volume and recency",
+      "finding": "106 unique relevant postings over 90 days (16 in the last 7 days, 31 in the last 30 days) across 59 employers led by Gpac (14), with Adzuna reporting 422 unfiltered matches before filtering.",
+      "confidence": "High",
+      "supporting_postings": 106,
+      "denominator_postings": 106,
+      "rationale": "106 unique postings with strong date (100.0%) and employer coverage."
+    },
+    {
+      "category": "compensation",
+      "title": "Salary disclosure rate",
+      "finding": "34.9% of postings (37 of 106) disclosed employer pay, while 69 Adzuna-predicted salary estimates were excluded.",
+      "confidence": "High",
+      "supporting_postings": 37,
+      "denominator_postings": 106,
+      "rationale": "Measured across 106 analyzed postings."
+    },
+    {
+      "category": "compensation",
+      "title": "Annual compensation benchmark",
+      "finding": "Median annual pay is USD 112,500 (middle 50%: USD 99,965–USD 125,000) across 37 comparable postings.",
+      "confidence": "High",
+      "supporting_postings": 37,
+      "denominator_postings": 106,
+      "rationale": "37 comparable USD observations (34.9% coverage) with consistent spread (IQR/median 0.22)."
+    },
+    {
+      "category": "skills",
+      "title": "Top requested skills",
+      "finding": "Top requested skills are bridge load rating, Civil 3D, stormwater, and structural analysis, each at 1.9% of postings, with overall skill coverage low at 17.9%.",
+      "confidence": "Medium",
+      "supporting_postings": 19,
+      "denominator_postings": 106,
+      "rationale": "Medium confidence: skill coverage 17.9%."
+    }
+  ],
+  "recommendations": {
+    "recommended_title": "Civil Engineer",
+    "title_rationale": "Civil Engineer matched the highest volume of unique relevant postings (67) among approved titles.",
+    "skills_to_highlight": [
+      "bridge load rating",
+      "Civil 3D",
+      "stormwater",
+      "structural analysis",
+      "3D-printed building systems"
+    ],
+    "skills_rationale": "Leading with the top 5 requested skills—bridge load rating, Civil 3D, stormwater, structural analysis, and 3D-printed building systems—aligns job copy with the most frequently cited requirements.",
+    "salary_band": {
+      "available": true,
+      "currency": "USD",
+      "pay_period": "annual",
+      "low": 99965.0,
+      "median": 112500.0,
+      "high": 125000.0,
+      "supporting_postings": 37,
+      "reason": "The band is anchored to the observed middle 50% (USD 99,965–USD 125,000) across 37 comparable USD-disclosed postings."
+    }
+  },
+  "hiring_outlook": {
+    "label": "Hard to fill",
+    "reason": "Sustained demand across 106 postings from 59 distinct employers indicates broad hiring pressure that likely outpaces available candidate supply."
+  },
+  "run_notes": {
+    "clarifications": [
+      {
+        "field": "role",
+        "question": "\"Engineer\" is too generic — what kind of engineer do you need, e.g. Software Engineer?",
+        "answer": "Civil Engineer in Dallas"
+      },
+      {
+        "field": "location",
+        "question": "Texas is a whole state — do you want a specific city or the entire state?",
+        "answer": "Civil Engineer in Dallas"
+      }
+    ],
+    "search_scope": "Titles: Civil Engineer, Structural Engineer; Location: Austin (US); Window: up to 90 days; Target: 200 unique postings.",
+    "search_expansions": [
+      "30-day window (Civil Engineer, model): 23 new relevant posting(s) (API unfiltered total: 190)",
+      "Widened to 60-day window (Structural Engineer, model): 24 new relevant posting(s) (API unfiltered total: 225)",
+      "60-day window (Civil Engineer, planned): 22 new relevant posting(s) (API unfiltered total: 338)",
+      "Widened to 90-day window (Structural Engineer, model): 18 new relevant posting(s) (API unfiltered total: 270)",
+      "90-day window (Civil Engineer, planned): 19 new relevant posting(s) (API unfiltered total: 422)",
+      "Retry 1 (widened to 60d): Added Structural Engineer — Yield of 23 over 30 days is far below the 200 target, so widening to 60 days plus the unambiguous synonym 'Structural Engineer' should substantially improve recall within civil engineering.",
+      "Retry 2 (widened to 90d): Titles already cover the specialty well; widening to 90 days should raise volume from 69 toward the 200-posting target given prior yields of ~22-24 new postings per 30-60 day window."
+    ],
+    "postings_analyzed": 106,
+    "skill_extraction_method": "llm",
+    "data_gaps": [
+      "Excluded 364 candidate(s): outside semantic review limit.",
+      "Excluded 54 candidate(s): unrelated.",
+      "Retrieved 106 unique posting(s), falling 94 short of the 200 target."
+    ],
+    "assumptions": [
+      "Approved titles are matched by normalized words and specificity. Ambiguous listings require a model match with quoted evidence.",
+      "Postings are deduplicated by source ID, canonical URL and detailed content; each normalized skill is counted at most once per posting.",
+      "Hiring outlook is directional because job postings measure employer demand rather than direct candidate supply.",
+      "Salary ranges use the midpoint of the stated minimum and maximum.",
+      "Structured salary fields without an explicit pay period were treated as annual.",
+      "Excluded 69 Adzuna-predicted salary estimate(s) from employer-disclosed pay.",
+      "Retained 2 unusually distant salary observation(s) beyond the outer IQR fences.",
+      "Applied remembered maximum search window (60 days) from cross-run preferences.",
+      "Skill analysis: 3 model batches, 0 keyword fallback batches.",
+      "Semantic review covers up to 30 ambiguous candidates per window.",
+      "Adzuna's broader query count (up to 422) reflects unfiltered API matches; all brief metrics are computed strictly from the 106 deduplicated relevant postings.",
+      "Brief narratives synthesized via validated Pydantic BriefSynthesis."
+    ]
+  },
+  "evidence_postings": [
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5990797242",
+      "title": "Civil Engineer",
+      "employer": "Jobot",
+      "posted_at": "2026-12-05",
+      "source_url": "https://www.adzuna.com/land/ad/5990797242?se=9l34yrb38RGTMsiKHBEEOA&v=7B18F3BE039507F530609FAF3F0C311F3B26B700",
+      "salary_min": 90000.0,
+      "salary_max": 160000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5970341744",
+      "title": "Civil Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-11-18",
+      "source_url": "https://www.adzuna.com/details/5970341744",
+      "salary_min": 100000.0,
+      "salary_max": 140000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5985782653",
+      "title": "Civil Engineer",
+      "employer": "TerraFirma",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.com/details/5985782653",
+      "salary_min": 108293.03,
+      "salary_max": 108293.03,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5970341857",
+      "title": "Civil Engineer - Transportation",
+      "employer": "Gpac",
+      "posted_at": "2026-11-18",
+      "source_url": "https://www.adzuna.com/details/5970341857",
+      "salary_min": 90000.0,
+      "salary_max": 140000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5986337284",
+      "title": "Senior Civil Engineer",
+      "employer": "TerraFirma",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.com/details/5986337284",
+      "salary_min": 99823.6,
+      "salary_max": 99823.6,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "6002441223",
+      "title": "Lead Civil Engineer",
+      "employer": "WSP Group",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.com/details/6002441223",
+      "salary_min": 98196.16,
+      "salary_max": 98196.16,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5999904757",
+      "title": "Civil Engineer 4",
+      "employer": "CDM Smith",
+      "posted_at": "2026-12-11",
+      "source_url": "https://www.adzuna.com/details/5999904757",
+      "salary_min": 86114.48,
+      "salary_max": 86114.48,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5988065424",
+      "title": "Civil Engineer (Professional Engineer)",
+      "employer": "Gpac",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.com/details/5988065424",
+      "salary_min": 90000.0,
+      "salary_max": 120000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5989653370",
+      "title": "Civil Engineer (Professional Engineer)",
+      "employer": "Gpac",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.com/details/5989653370",
+      "salary_min": 90000.0,
+      "salary_max": 130000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "land development",
+          "priority": "required",
+          "excerpt": "civil engineering and land development experience into play as you support the planning, permitting, and design"
+        }
+      ],
+      "source_id": "5968722285",
+      "title": "Civil Engineering Lead – Data Centers",
+      "employer": "Ramboll",
+      "posted_at": "2026-11-17",
+      "source_url": "https://www.adzuna.com/details/5968722285",
+      "salary_min": 100301.12,
+      "salary_max": 100301.12,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "land development"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "hydraulic modeling",
+          "priority": "unspecified",
+          "excerpt": "with a focus on hydraulic modeling, pipeline design, pump station and lift station design"
+        },
+        {
+          "name": "pipeline design",
+          "priority": "unspecified",
+          "excerpt": "with a focus on hydraulic modeling, pipeline design, pump station and lift station design"
+        }
+      ],
+      "source_id": "5997162818",
+      "title": "Senior Water/Utilities Civil Engineer",
+      "employer": "Kier & Wright",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.com/details/5997162818",
+      "salary_min": 150000.0,
+      "salary_max": 200000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "hydraulic modeling",
+        "pipeline design"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5967006840",
+      "title": "Senior Civil Engineer- Federal Engineering and Design",
+      "employer": "Olsson",
+      "posted_at": "2026-11-15",
+      "source_url": "https://www.adzuna.com/details/5967006840",
+      "salary_min": 116713.62,
+      "salary_max": 116713.62,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "electrical plans",
+          "priority": "unspecified",
+          "excerpt": "you will produce electrical plans, calculations, and specifications, support field investigations"
+        }
+      ],
+      "source_id": "6003211989",
+      "title": "MEP Electrical Engineer – Civil Infrastructure",
+      "employer": "Tom Green & Company Engineers",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.com/land/ad/6003211989?se=9l34yrb38RGTMsiKHBEEOA&v=655BEF2602974F7C7B70F21F6DFFA5A8BC207F07",
+      "salary_min": 120000.0,
+      "salary_max": 170000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "electrical plans"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5994616057",
+      "title": "Civil Design Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.com/details/5994616057",
+      "salary_min": 70000.0,
+      "salary_max": 140000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5994616007",
+      "title": "Civil Professional Engineer (PE",
+      "employer": "Gpac",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.com/details/5994616007",
+      "salary_min": 95000.0,
+      "salary_max": 130000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "roadway design",
+          "priority": "unspecified",
+          "excerpt": "including roadway design, drainage design, maintenance of traffic, station design, civil/site grading"
+        },
+        {
+          "name": "drainage design",
+          "priority": "unspecified",
+          "excerpt": "including roadway design, drainage design, maintenance of traffic, station design, civil/site grading"
+        }
+      ],
+      "source_id": "5990163677",
+      "title": "Civil Engineer II (Rail/Transit Projects) - 2 Years of Experience is Required",
+      "employer": "AECOM",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.com/details/5990163677",
+      "salary_min": 82564.72,
+      "salary_max": 82564.72,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "drainage design",
+        "roadway design"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5984688730",
+      "title": "Civil Water Resources Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-12-01",
+      "source_url": "https://www.adzuna.com/details/5984688730",
+      "salary_min": 62400.0,
+      "salary_max": 72800.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5995864552",
+      "title": "Engineer II - Civil",
+      "employer": "ANS",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.com/details/5995864552",
+      "salary_min": 81300.0,
+      "salary_max": 91900.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5995875581",
+      "title": "Engineer III - Civil",
+      "employer": "ANS",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.com/details/5995875581",
+      "salary_min": 93700.0,
+      "salary_max": 107600.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5966095203",
+      "title": "Engineer - TrusSteel (Civil/Structural)",
+      "employer": "ITW",
+      "posted_at": "2026-11-14",
+      "source_url": "https://www.adzuna.com/details/5966095203",
+      "salary_min": 107173.35,
+      "salary_max": 107173.35,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5985835230",
+      "title": "Field Engineer - Heavy Civil & Excavation",
+      "employer": "TerraFirma",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.com/details/5985835230",
+      "salary_min": 112990.11,
+      "salary_max": 112990.11,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5975005368",
+      "title": "Transmission Civil EIT/Coordinator",
+      "employer": "Taleo Social Sourcing",
+      "posted_at": "2026-11-22",
+      "source_url": "https://www.adzuna.com/details/5975005368",
+      "salary_min": 97632.52,
+      "salary_max": 97632.52,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5974700812",
+      "title": "Engineer I (North Austin Area) - Austin Bridge & Road",
+      "employer": "Austin Careers",
+      "posted_at": "2026-11-22",
+      "source_url": "https://www.adzuna.com/details/5974700812",
+      "salary_min": 84953.82,
+      "salary_max": 84953.82,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "6003486522",
+      "title": "Senior Mechanical Engineer - Structural Engineer",
+      "employer": "Raytheon",
+      "posted_at": "2026-12-14",
+      "source_url": "https://www.adzuna.com/land/ad/6003486522?se=mFag2Lb38RGj6o5JssM-ew&v=9D2FEEF79596135BE045F711B864354AB2D80912",
+      "salary_min": 184072.5,
+      "salary_max": 184072.5,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "structural calculations and analysis",
+          "priority": "required",
+          "excerpt": "performing detailed structural calculations and analysis for curtain wall, storefront, window wall"
+        }
+      ],
+      "source_id": "5998825928",
+      "title": "Structural Engineer",
+      "employer": "Actalent",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.com/details/5998825928",
+      "salary_min": 131202.62,
+      "salary_max": 131202.62,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "structural calculations and analysis"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5960477930",
+      "title": "Structural Engineer",
+      "employer": "SSOE Group",
+      "posted_at": "2026-11-10",
+      "source_url": "https://www.adzuna.com/details/5960477930",
+      "salary_min": 104579.32,
+      "salary_max": 104579.32,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5999648896",
+      "title": "Structural Engineers and Designers",
+      "employer": "AECOM",
+      "posted_at": "2026-12-11",
+      "source_url": "https://www.adzuna.com/details/5999648896",
+      "salary_min": 104880.95,
+      "salary_max": 104880.95,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "6001194243",
+      "title": "Entry Level Structural Engineer",
+      "employer": "KPFF Consulting Engineers",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.com/details/6001194243",
+      "salary_min": 92934.27,
+      "salary_max": 92934.27,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "6001194234",
+      "title": "Structural Engineer (10 yrs)",
+      "employer": "KPFF Consulting Engineers",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.com/details/6001194234",
+      "salary_min": 106862.48,
+      "salary_max": 106862.48,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "EIT",
+          "priority": "unspecified",
+          "excerpt": "The successful candidate will be an EIT or recent PE with expe"
+        }
+      ],
+      "source_id": "5936367317",
+      "title": "Building Design Structural Engineer",
+      "employer": "Wazeer Khan LLC",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.com/details/5936367317",
+      "salary_min": 79059.35,
+      "salary_max": 79059.35,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "EIT"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5955563814",
+      "title": "Structural Engineer, R&D",
+      "employer": "Fluidstack",
+      "posted_at": "2026-11-06",
+      "source_url": "https://www.adzuna.com/details/5955563814",
+      "salary_min": 237000.0,
+      "salary_max": 283000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5936717870",
+      "title": "Structural Engineering Intern- Summer 2027",
+      "employer": "WSP",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.com/details/5936717870",
+      "salary_min": 39455.12,
+      "salary_max": 39455.12,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "6001194214",
+      "title": "Structural Engineer (6-10 yrs exp)",
+      "employer": "KPFF Consulting Engineers",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.com/details/6001194214",
+      "salary_min": 52892.14,
+      "salary_max": 52892.14,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5938956564",
+      "title": "Staff Structural Engineer, Building Product Development",
+      "employer": "ICON",
+      "posted_at": "2026-10-23",
+      "source_url": "https://www.adzuna.com/details/5938956564",
+      "salary_min": 153169.38,
+      "salary_max": 153169.38,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5946919980",
+      "title": "Structural Engineer II, Building Regulatory Affairs",
+      "employer": "ICON",
+      "posted_at": "2026-10-30",
+      "source_url": "https://www.adzuna.com/details/5946919980",
+      "salary_min": 151494.94,
+      "salary_max": 151494.94,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5995407067",
+      "title": "Senior Structural Engineer: Specialist Façade Systems- Austin",
+      "employer": "LVI Associates",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.com/details/5995407067",
+      "salary_min": 130000.0,
+      "salary_max": 160000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5946538175",
+      "title": "Structural Bridge Engineer",
+      "employer": "Hanson Professional Services",
+      "posted_at": "2026-10-30",
+      "source_url": "https://www.adzuna.com/land/ad/5946538175?se=mFag2Lb38RGj6o5JssM-ew&v=095471594E5EA984472858BDD298BB3FF988BE15",
+      "salary_min": 105000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "6001194219",
+      "title": "Senior Structural Project Engineer",
+      "employer": "KPFF Consulting Engineers",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.com/details/6001194219",
+      "salary_min": 124456.36,
+      "salary_max": 124456.36,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5955753741",
+      "title": "Structural Applications Engineer II",
+      "employer": "ICON",
+      "posted_at": "2026-11-06",
+      "source_url": "https://www.adzuna.com/details/5955753741",
+      "salary_min": 116434.13,
+      "salary_max": 116434.13,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5930576949",
+      "title": "Structural Bridge Engineering Specialist",
+      "employer": "STV",
+      "posted_at": "2026-10-16",
+      "source_url": "https://www.adzuna.com/details/5930576949",
+      "salary_min": 83978.0,
+      "salary_max": 95975.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "accident reconstruction",
+          "priority": "unspecified",
+          "excerpt": "capabilities include accident reconstruction;"
+        },
+        {
+          "name": "fire origin and cause",
+          "priority": "unspecified",
+          "excerpt": "fire origin and cause; and environmental services"
+        }
+      ],
+      "source_id": "5944397895",
+      "title": "Forensic Structural Engineer, PE (Austin/San Antonio, TX area) (58086)",
+      "employer": "Ats Family",
+      "posted_at": "2026-10-28",
+      "source_url": "https://www.adzuna.com/details/5944397895",
+      "salary_min": 69318.51,
+      "salary_max": 69318.51,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "accident reconstruction",
+        "fire origin and cause"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5936337676",
+      "title": "Structural Project Engineer (PE) – Design & Analysis",
+      "employer": "Weston Solutions",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.com/details/5936337676",
+      "salary_min": 81549.0,
+      "salary_max": 107791.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "silicon photonics",
+          "priority": "unspecified",
+          "excerpt": "we use silicon photonics and an active, programmable meta"
+        }
+      ],
+      "source_id": "5962578760",
+      "title": "Principal Optomechanical Engineer - Simulations (Thermal/Structural)",
+      "employer": "Neurophos",
+      "posted_at": "2026-11-12",
+      "source_url": "https://www.adzuna.com/details/5962578760",
+      "salary_min": 250000.0,
+      "salary_max": 300000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "silicon photonics"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5933945005",
+      "title": "Sr Structural Project Manager",
+      "employer": "DPR",
+      "posted_at": "2026-10-19",
+      "source_url": "https://www.adzuna.com/details/5933945005",
+      "salary_min": 175651.92,
+      "salary_max": 175651.92,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "bridge load rating",
+          "priority": "required",
+          "excerpt": "This position will focus on bridge load rating and structural analysis for our state DOT"
+        },
+        {
+          "name": "structural analysis",
+          "priority": "required",
+          "excerpt": "bridge load rating and structural analysis for our state DOT and local bridge owner"
+        },
+        {
+          "name": "NBIS",
+          "priority": "unspecified",
+          "excerpt": "in accordance with FHWA’s National Bridge Inspection Standards (NBIS)"
+        }
+      ],
+      "source_id": "5953022497",
+      "title": "Staff Engineer – Load Rating, Inspection, Structural Evaluation",
+      "employer": "BDI BRIDGE DIAGNOSTICS",
+      "posted_at": "2026-11-04",
+      "source_url": "https://www.adzuna.com/land/ad/5953022497?se=yuEo2bb38RGaSoDw4Q31Ug&v=684A45D24EC1DE6714773F648E05661899B8C973",
+      "salary_min": 72500.0,
+      "salary_max": 90000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "bridge load rating",
+        "NBIS",
+        "structural analysis"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5934311018",
+      "title": "Structural Project Manager",
+      "employer": "DPR",
+      "posted_at": "2026-10-19",
+      "source_url": "https://www.adzuna.com/details/5934311018",
+      "salary_min": 175761.02,
+      "salary_max": 175761.02,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "bridge load rating",
+          "priority": "required",
+          "excerpt": "This position will focus on bridge load rating and structural analysis and will"
+        },
+        {
+          "name": "structural analysis",
+          "priority": "required",
+          "excerpt": "bridge load rating and structural analysis and will also support"
+        }
+      ],
+      "source_id": "5952985386",
+      "title": "Senior Engineer – Bridge Load Rating and Structural Evaluation",
+      "employer": "BDI BRIDGE DIAGNOSTICS",
+      "posted_at": "2026-11-04",
+      "source_url": "https://www.adzuna.com/land/ad/5952985386?se=yuEo2bb38RGaSoDw4Q31Ug&v=74A2BBF191C73D1E916CA5F2C2968BF6C56D3270",
+      "salary_min": 90000.0,
+      "salary_max": 140000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "bridge load rating",
+        "structural analysis"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "Civil 3D",
+          "priority": "required",
+          "excerpt": "shaping grading, drainage, and utility designs in Civil 3D, steering schedule"
+        }
+      ],
+      "source_id": "5954103464",
+      "title": "Civil Engineer",
+      "employer": "Liberty Personnel Services, Inc",
+      "posted_at": "2026-11-05",
+      "source_url": "https://www.adzuna.com/details/5954103464",
+      "salary_min": 109642.09,
+      "salary_max": 109642.09,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "Civil 3D"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5947867123",
+      "title": "Civil Engineer",
+      "employer": "Career Collective",
+      "posted_at": "2026-10-31",
+      "source_url": "https://www.adzuna.com/details/5947867123",
+      "salary_min": 62738.82,
+      "salary_max": 62738.82,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5955892468",
+      "title": "Airport Civil Engineer",
+      "employer": "Jacobs",
+      "posted_at": "2026-11-06",
+      "source_url": "https://www.adzuna.com/details/5955892468",
+      "salary_min": 64586.82,
+      "salary_max": 64586.82,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5955892461",
+      "title": "Aviation Civil Engineer",
+      "employer": "Jacobs",
+      "posted_at": "2026-11-06",
+      "source_url": "https://www.adzuna.com/details/5955892461",
+      "salary_min": 69344.43,
+      "salary_max": 69344.43,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5928896414",
+      "title": "Staff Civil Engineer - Transportation",
+      "employer": "Pyramid, Inc",
+      "posted_at": "2026-10-15",
+      "source_url": "https://www.adzuna.com/details/5928896414",
+      "salary_min": 70000.0,
+      "salary_max": 130000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5938117188",
+      "title": "Civil Engineering Analyst - Transit",
+      "employer": "Kimley-Horn",
+      "posted_at": "2026-10-22",
+      "source_url": "https://www.adzuna.com/details/5938117188",
+      "salary_min": 89375.12,
+      "salary_max": 89375.12,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5962753315",
+      "title": "Civil Engineer - Land Development",
+      "employer": "Atwell",
+      "posted_at": "2026-11-12",
+      "source_url": "https://www.adzuna.com/details/5962753315",
+      "salary_min": 91010.12,
+      "salary_max": 91010.12,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "storm water management",
+          "priority": "unspecified",
+          "excerpt": "grading plans, storm water management facilities, water quality best management practices"
+        }
+      ],
+      "source_id": "5938061651",
+      "title": "Civil Engineer - Assistant Project Manager",
+      "employer": "Civil & Environmental Consultants, Inc.",
+      "posted_at": "2026-10-22",
+      "source_url": "https://www.adzuna.com/details/5938061651",
+      "salary_min": 67944.52,
+      "salary_max": 67944.52,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "storm water management"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5938117198",
+      "title": "Civil Engineering Analyst - Water/Wastewater",
+      "employer": "Kimley-Horn",
+      "posted_at": "2026-10-22",
+      "source_url": "https://www.adzuna.com/details/5938117198",
+      "salary_min": 90271.05,
+      "salary_max": 90271.05,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5936536224",
+      "title": "Civil Engineering Project Manager - Municipal",
+      "employer": "Colliers Engineering & Design",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.com/details/5936536224",
+      "salary_min": 98141.39,
+      "salary_max": 98141.39,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5940108105",
+      "title": "Civil Engineer II - Water/Wastewater Engineer",
+      "employer": "GBA",
+      "posted_at": "2026-10-24",
+      "source_url": "https://www.adzuna.com/details/5940108105",
+      "salary_min": 90509.48,
+      "salary_max": 90509.48,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5940556475",
+      "title": "Civil Engineer IV: Wastewater Project Manager",
+      "employer": "GBA",
+      "posted_at": "2026-10-24",
+      "source_url": "https://www.adzuna.com/details/5940556475",
+      "salary_min": 92420.58,
+      "salary_max": 92420.58,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5941121956",
+      "title": "Civil Engineer (PM or Senior PM) - Water/Wastewater",
+      "employer": "BGE",
+      "posted_at": "2026-10-25",
+      "source_url": "https://www.adzuna.com/details/5941121956",
+      "salary_min": 69299.93,
+      "salary_max": 69299.93,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5939404203",
+      "title": "Senior Civil Design Engineer (Data Centers)",
+      "employer": "Jacobs",
+      "posted_at": "2026-10-23",
+      "source_url": "https://www.adzuna.com/details/5939404203",
+      "salary_min": 115045.59,
+      "salary_max": 115045.59,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5944670851",
+      "title": "Civil 3D Design Engineer (Data Centers)",
+      "employer": "Jacobs",
+      "posted_at": "2026-10-28",
+      "source_url": "https://www.adzuna.com/details/5944670851",
+      "salary_min": 78629.62,
+      "salary_max": 78629.62,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "Civil 3D",
+          "priority": "unspecified",
+          "excerpt": "grading, drainage, utility, and erosion control plans in Civil 3D"
+        },
+        {
+          "name": "stormwater",
+          "priority": "unspecified",
+          "excerpt": "Run stormwater calculations and help write drainage reports"
+        },
+        {
+          "name": "erosion control",
+          "priority": "unspecified",
+          "excerpt": "grading, drainage, utility, and erosion control plans in Civil 3D"
+        }
+      ],
+      "source_id": "5941415030",
+      "title": "Land Development Civil EIT",
+      "employer": "Gpac",
+      "posted_at": "2026-10-25",
+      "source_url": "https://www.adzuna.com/details/5941415030",
+      "salary_min": 70000.0,
+      "salary_max": 85000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Civil 3D",
+        "erosion control",
+        "stormwater"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5930760761",
+      "title": "Graduate Engineer - Land Development - Austin or Round Rock",
+      "employer": "Quiddity",
+      "posted_at": "2026-10-16",
+      "source_url": "https://www.adzuna.com/details/5930760761",
+      "salary_min": 87442.9,
+      "salary_max": 87442.9,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5930760757",
+      "title": "Project Engineer - Land Development - Austin or Round Rock",
+      "employer": "Quiddity",
+      "posted_at": "2026-10-16",
+      "source_url": "https://www.adzuna.com/details/5930760757",
+      "salary_min": 97498.54,
+      "salary_max": 97498.54,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5940058301",
+      "title": "Project Engineer - Heavy Civil Construction - Solar",
+      "employer": "Granite Construction",
+      "posted_at": "2026-10-24",
+      "source_url": "https://www.adzuna.com/details/5940058301",
+      "salary_min": 79972.0,
+      "salary_max": 119958.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [
+        {
+          "name": "PE",
+          "priority": "required",
+          "excerpt": "BS in Civil Engineering and a PE license"
+        },
+        {
+          "name": "stormwater",
+          "priority": "unspecified",
+          "excerpt": "Oversee grading, drainage, utility, and stormwater design"
+        }
+      ],
+      "source_id": "5941414947",
+      "title": "Land Development Project Engineer / PM (PE)",
+      "employer": "Gpac",
+      "posted_at": "2026-10-25",
+      "source_url": "https://www.adzuna.com/details/5941414947",
+      "salary_min": 95000.0,
+      "salary_max": 125000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "PE",
+        "stormwater"
+      ]
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5944038374",
+      "title": "Water/Wastewater Engineer",
+      "employer": "Stanley Consultants",
+      "posted_at": "2026-10-27",
+      "source_url": "https://www.adzuna.com/details/5944038374",
+      "salary_min": 102911.63,
+      "salary_max": 102911.63,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5936536411",
+      "title": "Water Resources Engineer/Planner",
+      "employer": "Stantec",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.com/details/5936536411",
+      "salary_min": 109968.61,
+      "salary_max": 109968.61,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "steel",
+          "priority": "unspecified",
+          "excerpt": "Design steel, concrete, and other structural systems"
+        },
+        {
+          "name": "concrete",
+          "priority": "unspecified",
+          "excerpt": "Design steel, concrete, and other structural systems"
+        }
+      ],
+      "source_id": "5916960849",
+      "title": "Structural Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5916960849",
+      "salary_min": 90000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "concrete",
+        "steel"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5898387213",
+      "title": "Structural Engineer",
+      "employer": "SSOE Group",
+      "posted_at": "2026-09-25",
+      "source_url": "https://www.adzuna.com/details/5898387213",
+      "salary_min": 110795.8,
+      "salary_max": 110795.8,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5907740684",
+      "title": "Senior Structural Engineer",
+      "employer": "Liberty Personnel Services, Inc",
+      "posted_at": "2026-10-02",
+      "source_url": "https://www.adzuna.com/details/5907740684",
+      "salary_min": 80000.0,
+      "salary_max": 130000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5891316327",
+      "title": "Senior Structural Engineer",
+      "employer": "Stanley Consultants",
+      "posted_at": "2026-09-19",
+      "source_url": "https://www.adzuna.com/details/5891316327",
+      "salary_min": 153922.47,
+      "salary_max": 153922.47,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5922315315",
+      "title": "Hydraulic Structures Engineer",
+      "employer": "CDM Smith",
+      "posted_at": "2026-10-10",
+      "source_url": "https://www.adzuna.com/details/5922315315",
+      "salary_min": 119221.21,
+      "salary_max": 119221.21,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5915601849",
+      "title": "Structural Engineer Intern",
+      "employer": "Thornton Tomasetti",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5915601849",
+      "salary_min": 64871.27,
+      "salary_max": 64871.27,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5922315289",
+      "title": "Structural Engineer 6",
+      "employer": "CDM Smith",
+      "posted_at": "2026-10-10",
+      "source_url": "https://www.adzuna.com/details/5922315289",
+      "salary_min": 97654.5,
+      "salary_max": 97654.5,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "additive construction",
+          "priority": "unspecified",
+          "excerpt": "using large-scale additive construction technology to deliver homes"
+        }
+      ],
+      "source_id": "5885962779",
+      "title": "Director, Principal Structural Engineer",
+      "employer": "ICON",
+      "posted_at": "2026-09-16",
+      "source_url": "https://www.adzuna.com/details/5885962779",
+      "salary_min": 214915.64,
+      "salary_max": 214915.64,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "additive construction"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "3D-printed building systems",
+          "priority": "unspecified",
+          "excerpt": "acceptance program for its 3D-printed building systems."
+        }
+      ],
+      "source_id": "5894771068",
+      "title": "Senior Structural Engineer, Building Regulatory Affairs",
+      "employer": "ICON",
+      "posted_at": "2026-09-23",
+      "source_url": "https://www.adzuna.com/details/5894771068",
+      "salary_min": 156475.88,
+      "salary_max": 156475.88,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "3D-printed building systems"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "bridges",
+          "priority": "unspecified",
+          "excerpt": "various structural systems including bridges, and other infrastructure projects."
+        }
+      ],
+      "source_id": "5913956268",
+      "title": "Structural Engineering Intern (Bridges) - Summer 2027",
+      "employer": "Jacobs",
+      "posted_at": "2026-10-06",
+      "source_url": "https://www.adzuna.com/details/5913956268",
+      "salary_min": 46453.29,
+      "salary_max": 46453.29,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "bridges"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5907981210",
+      "title": "Lead Engineer Reliability/Structural",
+      "employer": "Jabil",
+      "posted_at": "2026-10-02",
+      "source_url": "https://www.adzuna.com/details/5907981210",
+      "salary_min": 104422.36,
+      "salary_max": 104422.36,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [
+        {
+          "name": "Revit",
+          "priority": "unspecified",
+          "excerpt": "practical experience with Revit detailing"
+        }
+      ],
+      "source_id": "5899522672",
+      "title": "Structural Intern - Summer 2027",
+      "employer": "D AMATO CONVERSANO P C",
+      "posted_at": "2026-09-26",
+      "source_url": "https://www.adzuna.com/details/5899522672",
+      "salary_min": 50987.39,
+      "salary_max": 50987.39,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": [
+        "Revit"
+      ]
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5919825328",
+      "title": "Structural Designer - EIT (Austin)",
+      "employer": "L.A. Fuess Partners, Inc.",
+      "posted_at": "2026-10-08",
+      "source_url": "https://www.adzuna.com/details/5919825328",
+      "salary_min": 80776.58,
+      "salary_max": 80776.58,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5916960903",
+      "title": "Bridge Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5916960903",
+      "salary_min": 90000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5920502093",
+      "title": "Sr Structural Technical Manager",
+      "employer": "DPR",
+      "posted_at": "2026-10-09",
+      "source_url": "https://www.adzuna.com/details/5920502093",
+      "salary_min": 194871.5,
+      "salary_max": 194871.5,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5916960991",
+      "title": "Geotechnical Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5916960991",
+      "salary_min": 90000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5923333322",
+      "title": "Geotechnical Engineer (Entry Level)",
+      "employer": "ANS",
+      "posted_at": "2026-10-11",
+      "source_url": "https://www.adzuna.com/details/5923333322",
+      "salary_min": 64500.0,
+      "salary_max": 75000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Structural Engineer",
+      "skill_evidence": [],
+      "source_id": "5898387216",
+      "title": "Structural Designer",
+      "employer": "SSOE Group",
+      "posted_at": "2026-09-25",
+      "source_url": "https://www.adzuna.com/details/5898387216",
+      "salary_min": 92585.8,
+      "salary_max": 92585.8,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5905054595",
+      "title": "Civil Engineer-In-Training",
+      "employer": "Walker Partners",
+      "posted_at": "2026-10-01",
+      "source_url": "https://www.adzuna.com/details/5905054595",
+      "salary_min": 73840.41,
+      "salary_max": 73840.41,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5922315304",
+      "title": "Civil Engineer 5",
+      "employer": "CDM Smith",
+      "posted_at": "2026-10-10",
+      "source_url": "https://www.adzuna.com/details/5922315304",
+      "salary_min": 92872.24,
+      "salary_max": 92872.24,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5922336538",
+      "title": "Civil Engineer - Water/Wastewater",
+      "employer": "Kimley-Horn",
+      "posted_at": "2026-10-10",
+      "source_url": "https://www.adzuna.com/details/5922336538",
+      "salary_min": 95368.96,
+      "salary_max": 95368.96,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5891375120",
+      "title": "New Grad Civil Engineer I - Roadway Group",
+      "employer": "HNTB Corporation",
+      "posted_at": "2026-09-20",
+      "source_url": "https://www.adzuna.com/details/5891375120",
+      "salary_min": 96510.54,
+      "salary_max": 96510.54,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5890747087",
+      "title": "New Grad Civil Engineer I - Roadway Group",
+      "employer": "HNTB",
+      "posted_at": "2026-09-19",
+      "source_url": "https://www.adzuna.com/details/5890747087",
+      "salary_min": 145217.27,
+      "salary_max": 145217.27,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5886453651",
+      "title": "Senior Civil Engineer - Ports & Maritime (Houston, Dallas, Austin)",
+      "employer": "Burns & McDonnell",
+      "posted_at": "2026-09-16",
+      "source_url": "https://www.adzuna.com/details/5886453651",
+      "salary_min": 140485.77,
+      "salary_max": 140485.77,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5885692874",
+      "title": "Intern/Co-op – Site/Civil Engineering (Summer 2027)",
+      "employer": "Langan Engineering & Environmental Services",
+      "posted_at": "2026-09-16",
+      "source_url": "https://www.adzuna.com/details/5885692874",
+      "salary_min": 50100.82,
+      "salary_max": 50100.82,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5887593809",
+      "title": "2027 Civil Engineering and Construction Materials Testing 6-month Co-op (Austin)",
+      "employer": "Braun Intertec Corporation",
+      "posted_at": "2026-09-17",
+      "source_url": "https://www.adzuna.com/details/5887593809",
+      "salary_min": 37000.0,
+      "salary_max": 56000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5927666730",
+      "title": "Mid-Level Civil/Environmental Engineer",
+      "employer": "Carollo Engineers",
+      "posted_at": "2026-10-14",
+      "source_url": "https://www.adzuna.com/details/5927666730",
+      "salary_min": 138742.89,
+      "salary_max": 138742.89,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5889391046",
+      "title": "Civil Airports Engineer / Project Manager",
+      "employer": "Short-Elliott-Hendrickson",
+      "posted_at": "2026-09-18",
+      "source_url": "https://www.adzuna.com/details/5889391046",
+      "salary_min": 125000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5903670742",
+      "title": "Staff Pavement Engineer",
+      "employer": "ARA Career",
+      "posted_at": "2026-09-30",
+      "source_url": "https://www.adzuna.com/details/5903670742",
+      "salary_min": 113823.75,
+      "salary_max": 113823.75,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5926993842",
+      "title": "Project Engineer - Land Development",
+      "employer": "Atwell",
+      "posted_at": "2026-10-14",
+      "source_url": "https://www.adzuna.com/details/5926993842",
+      "salary_min": 90000.0,
+      "salary_max": 135000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5894000171",
+      "title": "Solid Waste Engineer",
+      "employer": "Civil & Environmental Consultants, Inc.",
+      "posted_at": "2026-09-22",
+      "source_url": "https://www.adzuna.com/details/5894000171",
+      "salary_min": 68892.63,
+      "salary_max": 68892.63,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5918918468",
+      "title": "Precast Plant Engineer",
+      "employer": "J.D. Abrams",
+      "posted_at": "2026-10-08",
+      "source_url": "https://www.adzuna.com/details/5918918468",
+      "salary_min": 70000.0,
+      "salary_max": 85000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5897015842",
+      "title": "Entry Level Transportation Engineer (Traffic) / Traffic Engineer-In-Training (EIT)",
+      "employer": "Jacobs",
+      "posted_at": "2026-09-24",
+      "source_url": "https://www.adzuna.com/details/5897015842",
+      "salary_min": 62252.73,
+      "salary_max": 62252.73,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": true,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5907970716",
+      "title": "Senior Highway Engineer - Leader",
+      "employer": "Whitman, Requardt and Associates, LLP",
+      "posted_at": "2026-10-02",
+      "source_url": "https://www.adzuna.com/details/5907970716",
+      "salary_min": 160000.0,
+      "salary_max": 240000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5925795129",
+      "title": "Water/Wastewater Pipeline Engineer/Project Manager",
+      "employer": "STV",
+      "posted_at": "2026-10-13",
+      "source_url": "https://www.adzuna.com/details/5925795129",
+      "salary_min": 130963.0,
+      "salary_max": 149672.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5916960937",
+      "title": "Water Resources Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5916960937",
+      "salary_min": 90000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Civil Engineer",
+      "skill_evidence": [],
+      "source_id": "5916961016",
+      "title": "Transportation Engineer",
+      "employer": "Gpac",
+      "posted_at": "2026-10-07",
+      "source_url": "https://www.adzuna.com/details/5916961016",
+      "salary_min": 90000.0,
+      "salary_max": 150000.0,
+      "salary_currency": "USD",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    }
+  ]
+}

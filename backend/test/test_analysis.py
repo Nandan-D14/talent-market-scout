@@ -19,10 +19,12 @@ from backend.brief import (
     RunNotes,
     render_markdown,
 )
-from backend.model import extract_batch_skills
+from backend.model import BroadeningDecision, extract_batch_skills
 from backend.skills import (
     dedupe_posting_skills,
     extract_keyword_skills,
+    normalize_skill,
+    support_for,
     validate_batch_extraction,
 )
 
@@ -137,7 +139,7 @@ class AnalysisUnitTest(TestCase):
 
     def test_extract_batch_skills_retries_with_feedback_then_falls_back(self) -> None:
         batch = [{"source_id": "p1", "title": "Analyst", "description": "SQL and Postgres"}]
-        env = {"OPENROUTER_API_KEY": "test-key", "OPENROUTER_MODEL": "test-model"}
+        env = {"NEBIUS_API_KEY": "test-key", "NEBIUS_MODEL": "test-model"}
 
         with patch.dict("os.environ", env), patch("backend.model.complete") as mock_complete:
             mock_complete.side_effect = [
@@ -153,18 +155,100 @@ class AnalysisUnitTest(TestCase):
             self.assertIn("Unknown posting IDs", retry_payload["validation_feedback"])
 
         with patch.dict("os.environ", env), patch("backend.model.complete") as mock_complete:
-            mock_complete.side_effect = ["not json", "still not json"]
+            mock_complete.side_effect = ["not json", "still not json", "still invalid"]
             result, error = extract_batch_skills(batch)
             self.assertIsNone(result)
             assert error is not None
-            self.assertIn("failed after retry", error)
-            self.assertEqual(mock_complete.call_count, 2)
+            self.assertIn("failed after 3 attempts", error)
+            self.assertEqual(mock_complete.call_count, 3)
 
         with patch("backend.model.model_settings", return_value=None):
             result, error = extract_batch_skills(batch)
             self.assertIsNone(result)
             assert error is not None
-            self.assertIn("not configured", error)
+            self.assertIn("No LLM API key is configured", error)
+
+        # Final attempt drops individual paraphrased/unverified skills while retaining verified LLM skills.
+        mixed_payload = json.dumps({
+            "postings": [{
+                "id": "p1",
+                "skills": [
+                    {"name": "SQL", "priority": "required", "excerpt": "SQL and Postgres"},
+                    {"name": "Secret clearance", "priority": "required", "excerpt": "SQL and Postgres"},
+                ],
+            }]
+        })
+        with patch.dict("os.environ", env), patch("backend.model.complete", side_effect=[mixed_payload, mixed_payload, mixed_payload]) as mock_complete:
+            verified: dict = {}
+            result, error = extract_batch_skills(batch, evidence=verified)
+            self.assertIsNone(error)
+            self.assertEqual(result, {"p1": ["SQL"]})
+            self.assertEqual(mock_complete.call_count, 3)
+            self.assertEqual(len(verified["p1"]), 1)
+            self.assertEqual(verified["p1"][0]["name"], "SQL")
+
+    def test_normalize_skill_preserves_balanced_parentheses_and_caps_markdown_table(self) -> None:
+        self.assertEqual(normalize_skill("Data Quality (DQ)"), "Data Quality (DQ)")
+        self.assertEqual(normalize_skill("Civil Professional Engineer (PE)"), "Civil Professional Engineer (PE)")
+        self.assertEqual(normalize_skill("(SQL)"), "SQL")
+        self.assertEqual(normalize_skill("  Postgres, "), "PostgreSQL")
+        self.assertEqual(normalize_skill("BI"), "Business Intelligence")
+        self.assertEqual(
+            support_for("Data Quality (DQ)", "Experience with Data Quality (DQ) required.").name,
+            "Data Quality (DQ)",
+        )
+
+        # Markdown caps Requested Skills table at 20 while MarketBrief JSON retains all 25.
+        skills_map = {f"Skill {i:02d}": 25 - i for i in range(25)}
+        postings = [JobPosting(source_id="p-1", title="Analyst", employer="Acme", posted_at="2026-12-10")]
+        demand = compute_demand_metrics(postings, source="adzuna", target_postings=200, analysis_window_days=30)
+        comp = compute_compensation_metrics(postings, default_currency="USD")
+        top_skills, skills_dict, _ = merge_skill_counts(postings, {"p-1": list(skills_map.keys())})
+        brief = MarketBrief(
+            role="Analyst",
+            location="Austin",
+            source="adzuna",
+            posting_count=1,
+            posting_shortfall=199,
+            skills=skills_dict,
+            summary="Adzuna returned 1 posting.",
+            analysis_window_days=30,
+            demand=demand,
+            compensation=comp,
+            top_skills=top_skills,
+            insights=build_insights(demand, comp, top_skills, postings_with_skills=1, skill_method="llm", has_search_error=False),
+            recommendations=build_recommendations(["Analyst"], [], top_skills, comp),
+            hiring_outlook=build_hiring_outlook(demand, top_skills),
+            run_notes=RunNotes(
+                search_scope="Titles: Analyst; Location: Austin (US).",
+                postings_analyzed=1,
+                skill_extraction_method="llm",
+            ),
+        )
+        self.assertEqual(len(brief.top_skills), 25)
+        md = render_markdown(brief)
+        self.assertIn("Showing top 20 of 25 extracted skills", md)
+        skill_rows = [line for line in md.splitlines() if line.startswith("| Skill 0") or line.startswith("| Skill 1") or line.startswith("| Skill 2")]
+        self.assertEqual(len(skill_rows), 20)
+
+    def test_extract_batch_skills_succeeds_on_third_attempt(self) -> None:
+        batch = [{"source_id": "p1", "title": "Analyst", "description": "SQL required"}]
+
+        with (
+            patch.dict("os.environ", {"NEBIUS_API_KEY": "test-key", "NEBIUS_MODEL": "zai-org/GLM-5.3-Flash"}),
+            patch("backend.model.complete", side_effect=[
+                "not json",
+                json.dumps({"postings": [{"id": "wrong-id", "skills": []}]}),
+                json.dumps({
+                    "postings": [{"id": "p1", "skills": [{"name": "SQL", "priority": "required", "excerpt": "SQL required"}]}]
+                }),
+            ]) as mock_complete,
+        ):
+            skills, error = extract_batch_skills(batch)
+        self.assertIsNone(error)
+        self.assertEqual(skills, {"p1": ["SQL"]})
+        self.assertEqual(mock_complete.call_count, 3)
+        self.assertIn("Unknown posting IDs", mock_complete.call_args.args[2]["validation_feedback"])
 
     def test_demand_metrics_recency_and_employers(self) -> None:
         ref = date(2026, 12, 14)
@@ -289,7 +373,8 @@ class AnalysisUnitTest(TestCase):
         self.assertTrue(all(item.confidence == "High" for item in insights))
 
         outlook = build_hiring_outlook(demand, top_skills)
-        self.assertEqual(outlook.label, "Hard to fill")
+        # A 30-day query cannot establish unusually recent activity.
+        self.assertEqual(outlook.label, "Competitive")
 
         recs = build_recommendations(
             ["Data Engineer", "Analytics Engineer"],
@@ -329,8 +414,62 @@ class AnalysisUnitTest(TestCase):
         )
         md = render_markdown(MarketBrief.model_validate_json(brief.model_dump_json()))
         self.assertIn("# Talent Market Brief: Data Engineer — Austin", md)
-        self.assertIn("**Hard to fill**", md)
+        self.assertIn("**Competitive**", md)
         self.assertIn("[High confidence | 60/60 postings]", md)
         self.assertIn("Org \\| 0", md)
         self.assertIn("Analytics Engineer", md)
         self.assertIn("Which discipline? → Data Engineer", md)
+
+    def test_preferred_currency_prioritization_and_local_fallback_without_fx(self) -> None:
+        mixed_postings = [
+            JobPosting(source_id="u1", salary_min=100000, salary_max=120000, salary_currency="USD"),
+            JobPosting(source_id="u2", salary_min=110000, salary_max=130000, salary_currency="USD"),
+            JobPosting(source_id="u3", salary_min=120000, salary_max=140000, salary_currency="USD"),
+            JobPosting(source_id="u4", salary_min=130000, salary_max=150000, salary_currency="USD"),
+            JobPosting(source_id="g1", salary_min=70000, salary_max=80000, salary_currency="GBP"),
+            JobPosting(source_id="g2", salary_min=75000, salary_max=85000, salary_currency="GBP"),
+            JobPosting(source_id="g3", salary_min=80000, salary_max=90000, salary_currency="GBP"),
+        ]
+        # Preferred GBP is chosen even though USD has more observations.
+        chosen = compute_compensation_metrics(
+            mixed_postings, default_currency="USD", preferred_currency="GBP",
+        )
+        self.assertEqual(chosen.currency, "GBP")
+        self.assertEqual(chosen.comparable_count, 3)
+        self.assertEqual(chosen.median, 80000.0)
+        self.assertIn("Prioritized requested preferred currency (GBP)", " ".join(chosen.conversion_assumptions))
+
+        # When preferred EUR has zero observations, fall back to observed USD with no-FX note.
+        fallback = compute_compensation_metrics(
+            mixed_postings, default_currency="USD", preferred_currency="EUR",
+        )
+        self.assertEqual(fallback.currency, "USD")
+        self.assertEqual(fallback.comparable_count, 4)
+        self.assertIn("without applying unverified FX conversion", " ".join(fallback.conversion_assumptions))
+
+    def test_demand_work_arrangement_matches_and_api_reported_count(self) -> None:
+        postings = [
+            JobPosting(source_id="1", title="Senior Data Analyst (Remote)", description="Work from home"),
+            JobPosting(source_id="2", title="Data Analyst", description="Hybrid in Austin"),
+            JobPosting(source_id="3", title="Data Analyst", description="Fully remote role"),
+        ]
+        demand = compute_demand_metrics(
+            postings,
+            source="adzuna",
+            target_postings=200,
+            analysis_window_days=30,
+            api_reported_count=480,
+            work_arrangement="remote",
+        )
+        self.assertEqual(demand.api_reported_count, 480)
+        self.assertEqual(demand.work_arrangement_matches, 2)
+        insights = build_insights(
+            demand,
+            compute_compensation_metrics(postings),
+            [],
+            postings_with_skills=0,
+            skill_method="none",
+            has_search_error=False,
+        )
+        self.assertIn("480 unfiltered matches", insights[0].finding)
+        self.assertEqual(insights[0].supporting_postings, 3)

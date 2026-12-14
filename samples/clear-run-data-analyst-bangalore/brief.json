@@ -1,0 +1,2393 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "seniority": null,
+  "work_arrangement": null,
+  "preferred_currency": null,
+  "source": "adzuna",
+  "posting_count": 95,
+  "posting_shortfall": 105,
+  "skills": {
+    "SQL": 9,
+    "Business Intelligence": 6,
+    "Python": 3,
+    "AI": 2,
+    "Apache Spark": 2,
+    "Azure": 2,
+    "Clinical Data Analysis": 2,
+    "Clinical/R&D Analytics": 2,
+    "Data Modeling": 2,
+    "data quality": 2,
+    "data science": 2,
+    "Data Warehousing": 2,
+    "ETL": 2,
+    "GIS": 2,
+    "Power BI": 2,
+    "AIOps": 1,
+    "AWS": 1,
+    "Banking domain": 1,
+    "BigQuery": 1,
+    "Blockchain": 1,
+    "dashboard development": 1,
+    "Data Analytics": 1,
+    "data pipelines": 1,
+    "Data Profiling": 1,
+    "Databricks": 1,
+    "DAX": 1,
+    "eDiscovery": 1,
+    "EDW": 1,
+    "ERP Cloud": 1,
+    "GDW": 1,
+    "Ind AS 109": 1,
+    "LIMS": 1,
+    "Marketing Analytics": 1,
+    "MDM": 1,
+    "PL/SQL": 1,
+    "PLM": 1,
+    "Power Query": 1,
+    "Regulatory reporting": 1,
+    "Relational Databases": 1,
+    "Salesforce": 1,
+    "SAP": 1,
+    "SAS": 1,
+    "Tableau": 1,
+    "US Regulatory reporting": 1,
+    "Workday": 1
+  },
+  "summary": "Bangalore's Data Analyst market shows 95 unique relevant postings over the last 60 days, with 66 posted in the last 30 days across 80 known employers, per Adzuna data. Employer salary disclosure is thin at 7.4% (7 of 95), so the pay benchmark of INR 1,100,000 median rests on a small sample. Demand is broad and active, though the retrieval fell 105 short of the 200-posting target.",
+  "summary_source": "llm",
+  "analysis_window_days": 60,
+  "demand": {
+    "posting_count": 95,
+    "target_postings": 200,
+    "posting_shortfall": 105,
+    "api_reported_count": 295,
+    "work_arrangement_matches": null,
+    "source": "adzuna",
+    "analysis_window_days": 60,
+    "recency": {
+      "dated_postings": 95,
+      "undated_postings": 0,
+      "last_7_days": 25,
+      "last_30_days": 66,
+      "older_than_30_days": 29,
+      "earliest_date": "2026-10-16",
+      "latest_date": "2026-12-13",
+      "share_last_7_days": 0.2632,
+      "share_last_30_days": 0.6947
+    },
+    "top_employers": [
+      {
+        "name": "Eurofins GSC IT DC",
+        "count": 3,
+        "share": 0.0316
+      },
+      {
+        "name": "BlackRock",
+        "count": 2,
+        "share": 0.0211
+      },
+      {
+        "name": "Cisco",
+        "count": 2,
+        "share": 0.0211
+      },
+      {
+        "name": "eBay",
+        "count": 2,
+        "share": 0.0211
+      },
+      {
+        "name": "Euromonitor",
+        "count": 2,
+        "share": 0.0211
+      }
+    ],
+    "known_employer_count": 95,
+    "unique_employer_count": 80
+  },
+  "compensation": {
+    "analyzed_postings": 95,
+    "disclosed_count": 7,
+    "predicted_excluded_count": 0,
+    "disclosure_rate": 0.0737,
+    "comparable_count": 7,
+    "excluded_incomparable_count": 0,
+    "currency": "INR",
+    "pay_period": "annual",
+    "median": 1100000.0,
+    "p25": 1000000.0,
+    "p75": 1700000.0,
+    "min_observed": 600000.0,
+    "max_observed": 19200000.0,
+    "withheld_reason": null,
+    "conversion_assumptions": [
+      "Salary ranges use the midpoint of the stated minimum and maximum.",
+      "Monthly pay converted to annual at 12 months/year.",
+      "Structured salary fields without an explicit pay period were treated as annual.",
+      "Retained 1 unusually distant salary observation(s) beyond the outer IQR fences."
+    ]
+  },
+  "top_skills": [
+    {
+      "skill": "SQL",
+      "count": 9,
+      "share": 0.0947
+    },
+    {
+      "skill": "Business Intelligence",
+      "count": 6,
+      "share": 0.0632
+    },
+    {
+      "skill": "Python",
+      "count": 3,
+      "share": 0.0316
+    },
+    {
+      "skill": "AI",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Apache Spark",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Azure",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Clinical Data Analysis",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Clinical/R&D Analytics",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Data Modeling",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "data quality",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "data science",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Data Warehousing",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "ETL",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "GIS",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "Power BI",
+      "count": 2,
+      "share": 0.0211
+    },
+    {
+      "skill": "AIOps",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "AWS",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Banking domain",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "BigQuery",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Blockchain",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "dashboard development",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Data Analytics",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "data pipelines",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Data Profiling",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Databricks",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "DAX",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "eDiscovery",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "EDW",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "ERP Cloud",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "GDW",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Ind AS 109",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "LIMS",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Marketing Analytics",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "MDM",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "PL/SQL",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "PLM",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Power Query",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Regulatory reporting",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Relational Databases",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Salesforce",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "SAP",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "SAS",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Tableau",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "US Regulatory reporting",
+      "count": 1,
+      "share": 0.0105
+    },
+    {
+      "skill": "Workday",
+      "count": 1,
+      "share": 0.0105
+    }
+  ],
+  "insights": [
+    {
+      "category": "demand",
+      "title": "Hiring volume and recency",
+      "finding": "95 unique relevant postings over 60 days (25 in the last 7 days) across 80 known employers led by Eurofins GSC IT DC (3), from 295 unfiltered Adzuna API matches.",
+      "confidence": "High",
+      "supporting_postings": 95,
+      "denominator_postings": 95,
+      "rationale": "95 unique postings with strong date (100.0%) and employer coverage."
+    },
+    {
+      "category": "compensation",
+      "title": "Salary disclosure rate",
+      "finding": "Only 7 of 95 postings (7.4%) disclosed employer pay, with no predicted estimates excluded.",
+      "confidence": "High",
+      "supporting_postings": 7,
+      "denominator_postings": 95,
+      "rationale": "Measured across 95 analyzed postings."
+    },
+    {
+      "category": "compensation",
+      "title": "Annual compensation benchmark",
+      "finding": "Median annual pay is INR 1,100,000 (middle 50%: INR 1,000,000–INR 1,700,000) across 7 comparable postings, though confidence is low given the small sample.",
+      "confidence": "Low",
+      "supporting_postings": 7,
+      "denominator_postings": 95,
+      "rationale": "Small comparable salary sample (7 INR postings; ≥10 needed for Medium, ≥25 for High)."
+    },
+    {
+      "category": "skills",
+      "title": "Top requested skills",
+      "finding": "Top requested skills are SQL (9/95, 9.5%), Business Intelligence (6/95, 6.3%), and Python (3/95, 3.2%), with AI and Apache Spark each appearing in 2 postings.",
+      "confidence": "Medium",
+      "supporting_postings": 39,
+      "denominator_postings": 95,
+      "rationale": "Medium confidence: skill coverage 41.1%."
+    }
+  ],
+  "recommendations": {
+    "recommended_title": "Data Analyst",
+    "title_rationale": "\"Data Analyst\" matched the highest volume of unique relevant postings (86) among approved titles.",
+    "skills_to_highlight": [
+      "SQL",
+      "Business Intelligence",
+      "Python",
+      "AI",
+      "Apache Spark"
+    ],
+    "skills_rationale": "Leading with SQL, Business Intelligence, Python, AI, and Apache Spark aligns job copy with the most frequently requested skills employers cite.",
+    "salary_band": {
+      "available": true,
+      "currency": "INR",
+      "pay_period": "annual",
+      "low": 1000000.0,
+      "median": 1100000.0,
+      "high": 1700000.0,
+      "supporting_postings": 7,
+      "reason": "The band is anchored to the observed middle 50% (INR 1,000,000–INR 1,700,000) across 7 comparable postings, noting low confidence from the small sample."
+    }
+  },
+  "hiring_outlook": {
+    "label": "Hard to fill",
+    "reason": "Sustained demand across 80 distinct employers with 95 active postings signals hiring pressure for data analyst talent in Bangalore."
+  },
+  "run_notes": {
+    "clarifications": [],
+    "search_scope": "Titles: Data Analyst, Business Data Analyst, Data Analyst (Analytics); Location: Bangalore (IN); Window: up to 60 days; Target: 200 unique postings.",
+    "search_expansions": [
+      "30-day window (Data Analyst, model): 66 new relevant posting(s) (API unfiltered total: 202)",
+      "30-day window (Business Data Analyst, planned): 0 new relevant posting(s) (API unfiltered total: 55)",
+      "30-day window (Data Analyst (Analytics), planned): 0 new relevant posting(s) (API unfiltered total: 9)",
+      "Widened to 60-day window (Data Analyst, model): 29 new relevant posting(s) (API unfiltered total: 295)",
+      "60-day window (Business Data Analyst, planned): 0 new relevant posting(s) (API unfiltered total: 85)",
+      "60-day window (Data Analyst (Analytics), planned): 0 new relevant posting(s) (API unfiltered total: 13)",
+      "Retry 1 (widened to 60d): Data Analyst already yields strongly (66/30d) and variants added nothing; widening the lookback to 60 days on the existing titles should reach the 200 target without needing broader titles."
+    ],
+    "postings_analyzed": 95,
+    "skill_extraction_method": "llm",
+    "data_gaps": [
+      "Excluded 4 candidate(s): duplicate.",
+      "Excluded 136 candidate(s): outside semantic review limit.",
+      "Excluded 53 candidate(s): unrelated.",
+      "Retrieved 95 unique posting(s), falling 105 short of the 200 target."
+    ],
+    "assumptions": [
+      "Approved titles are matched by normalized words and specificity. Ambiguous listings require a model match with quoted evidence.",
+      "Postings are deduplicated by source ID, canonical URL and detailed content; each normalized skill is counted at most once per posting.",
+      "Hiring outlook is directional because job postings measure employer demand rather than direct candidate supply.",
+      "Salary ranges use the midpoint of the stated minimum and maximum.",
+      "Monthly pay converted to annual at 12 months/year.",
+      "Structured salary fields without an explicit pay period were treated as annual.",
+      "Retained 1 unusually distant salary observation(s) beyond the outer IQR fences.",
+      "Skill analysis: 3 model batches, 0 keyword fallback batches.",
+      "Semantic review covers up to 30 ambiguous candidates per window.",
+      "Adzuna's broader query count (up to 295) reflects unfiltered API matches; all brief metrics are computed strictly from the 95 deduplicated relevant postings.",
+      "Brief narratives synthesized via validated Pydantic BriefSynthesis."
+    ]
+  },
+  "evidence_postings": [
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Power BI",
+          "priority": "required",
+          "excerpt": "Develop interactive, user-friendly dashboards and reports in Power BI"
+        },
+        {
+          "name": "DAX",
+          "priority": "required",
+          "excerpt": "Build effective data models using DAX and Power Query"
+        },
+        {
+          "name": "Power Query",
+          "priority": "required",
+          "excerpt": "Build effective data models using DAX and Power Query"
+        },
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "Write and optimize SQL queries for data extraction, transformation, and validation"
+        }
+      ],
+      "source_id": "5983734064",
+      "title": "Data Analyst",
+      "employer": "Smiths Detection",
+      "posted_at": "2026-12-01",
+      "source_url": "https://www.adzuna.in/details/5983734064",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "DAX",
+        "Power BI",
+        "Power Query",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "LIMS",
+          "priority": "unspecified",
+          "excerpt": "develop the next generation LIMS (Lab Information Management System)"
+        }
+      ],
+      "source_id": "5969568911",
+      "title": "Data Analyst",
+      "employer": "Eurofins GSC IT DC",
+      "posted_at": "2026-11-18",
+      "source_url": "https://www.adzuna.in/details/5969568911",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "LIMS"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5989783492",
+      "title": "Data Analyst",
+      "employer": "India’s first online school",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989783492",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5987239980",
+      "title": "Data Analyst",
+      "employer": "ascendion",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5987239980",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Relational Databases",
+          "priority": "unspecified",
+          "excerpt": "Design relational databases and data systems."
+        }
+      ],
+      "source_id": "5972370915",
+      "title": "Data Analyst",
+      "employer": "Gururo",
+      "posted_at": "2026-11-20",
+      "source_url": "https://www.adzuna.in/details/5972370915",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Relational Databases"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Business Intelligence",
+          "priority": "unspecified",
+          "excerpt": "partner reporting, Business Intelligence, and client analytics."
+        }
+      ],
+      "source_id": "5982300432",
+      "title": "Data Analyst",
+      "employer": "IBM",
+      "posted_at": "2026-11-29",
+      "source_url": "https://www.adzuna.in/details/5982300432",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "unspecified",
+          "excerpt": "using SQL, PL/SQL, Python, SAS, PySpark"
+        },
+        {
+          "name": "PL/SQL",
+          "priority": "unspecified",
+          "excerpt": "using SQL, PL/SQL, Python, SAS, PySpark"
+        },
+        {
+          "name": "Python",
+          "priority": "unspecified",
+          "excerpt": "using SQL, PL/SQL, Python, SAS, PySpark"
+        },
+        {
+          "name": "SAS",
+          "priority": "unspecified",
+          "excerpt": "Python, SAS, PySpark, and cloud-based data platforms."
+        },
+        {
+          "name": "Apache Spark",
+          "priority": "unspecified",
+          "excerpt": "Python, SAS, PySpark, and cloud-based data platforms."
+        }
+      ],
+      "source_id": "6000805227",
+      "title": "Data Analyst",
+      "employer": "Kyndryl",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6000805227",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Apache Spark",
+        "PL/SQL",
+        "Python",
+        "SAS",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Business Intelligence",
+          "priority": "unspecified",
+          "excerpt": "leveraging business intelligence and advanced analytics"
+        }
+      ],
+      "source_id": "6002220974",
+      "title": "Data Analyst",
+      "employer": "Target",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.in/details/6002220974",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Business Intelligence",
+          "priority": "unspecified",
+          "excerpt": "The Global Process and Business Intelligence group"
+        }
+      ],
+      "source_id": "6001461608",
+      "title": "Data Analyst",
+      "employer": "Cisco",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6001461608",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Business Intelligence",
+          "priority": "unspecified",
+          "excerpt": "The Global Process and Business Intelligence group"
+        }
+      ],
+      "source_id": "6002218969",
+      "title": "Data Analyst",
+      "employer": "Cisco",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.in/details/6002218969",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SAP",
+          "priority": "required",
+          "excerpt": "migration of Data Quality (DQ) rules from SAP to Databricks"
+        },
+        {
+          "name": "Databricks",
+          "priority": "required",
+          "excerpt": "migration of Data Quality (DQ) rules from SAP to Databricks"
+        }
+      ],
+      "source_id": "5972408749",
+      "title": "Data Analyst",
+      "employer": "Aditi Tech Consulting Private Limited",
+      "posted_at": "2026-11-20",
+      "source_url": "https://www.adzuna.in/details/5972408749",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Databricks",
+        "SAP"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5979238099",
+      "title": "Data Analyst",
+      "employer": "Zimmer Biomet",
+      "posted_at": "2026-11-26",
+      "source_url": "https://www.adzuna.in/details/5979238099",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5995666089",
+      "title": "Data Analyst",
+      "employer": "Danaher Corporation",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.in/details/5995666089",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "6000804540",
+      "title": "Data Analyst",
+      "employer": "Insight Global",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6000804540",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "The role requires expertise in SQL, Power BI, data modelling"
+        },
+        {
+          "name": "Power BI",
+          "priority": "required",
+          "excerpt": "The role requires expertise in SQL, Power BI, data modelling"
+        },
+        {
+          "name": "Data Modeling",
+          "priority": "required",
+          "excerpt": "The role requires expertise in SQL, Power BI, data modelling"
+        }
+      ],
+      "source_id": "5996767200",
+      "title": "Senior Data Analyst",
+      "employer": "Smiths Detection",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.in/details/5996767200",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Data Modeling",
+        "Power BI",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Ind AS 109",
+          "priority": "required",
+          "excerpt": "Expected Credit Loss (ECL) computation and reporting process under Ind AS 109"
+        }
+      ],
+      "source_id": "5987233012",
+      "title": "Sr. Data Analyst",
+      "employer": "Time Hack Consulting",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5987233012",
+      "salary_min": 1200000.0,
+      "salary_max": 2000000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Ind AS 109"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5988869393",
+      "title": "Senior Data Analyst",
+      "employer": "Eurofins GSC IT DC",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5988869393",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5996252513",
+      "title": "Data Analyst II",
+      "employer": "MiQ",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.in/details/5996252513",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5997996462",
+      "title": "Senior Data Analyst",
+      "employer": "Scripbox",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.in/details/5997996462",
+      "salary_min": 1100000.0,
+      "salary_max": 1800000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5991319463",
+      "title": "Data Analyst- Finance",
+      "employer": "Paytm",
+      "posted_at": "2026-12-05",
+      "source_url": "https://www.adzuna.in/details/5991319463",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5986177203",
+      "title": "(Senior) Data Analyst",
+      "employer": "Euromonitor",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.in/details/5986177203",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5970531286",
+      "title": "Senior Data Analyst",
+      "employer": "Noora Health",
+      "posted_at": "2026-11-18",
+      "source_url": "https://www.adzuna.in/details/5970531286",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5994548741",
+      "title": "Senior Data Analyst",
+      "employer": "7-Eleven Global Solution Center – India",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.in/details/5994548741",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5973111570",
+      "title": "AI Data Analyst",
+      "employer": "Rockwell Automation",
+      "posted_at": "2026-11-20",
+      "source_url": "https://www.adzuna.in/details/5973111570",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5990723811",
+      "title": "Senior Data Analyst",
+      "employer": "Epsilon",
+      "posted_at": "2026-12-05",
+      "source_url": "https://www.adzuna.in/details/5990723811",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5987462482",
+      "title": "Senior Data Analyst",
+      "employer": "Target",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5987462482",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Data Warehousing",
+          "priority": "unspecified",
+          "excerpt": "(data warehouses, database, data integration and modelling)"
+        }
+      ],
+      "source_id": "5983333533",
+      "title": "DATA ANALYST L3",
+      "employer": "Wipro",
+      "posted_at": "2026-11-30",
+      "source_url": "https://www.adzuna.in/details/5983333533",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Data Warehousing"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "6000814523",
+      "title": "Sr. Data Analyst",
+      "employer": "Stanley Black and Decker",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6000814523",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "6000805333",
+      "title": "Clinical Data Analyst II",
+      "employer": "Labcorp",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6000805333",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Blockchain",
+          "priority": "unspecified",
+          "excerpt": "You will combine blockchain research, data analysis"
+        }
+      ],
+      "source_id": "5975254354",
+      "title": "Blockchain Reference Data Analyst",
+      "employer": "Lukka",
+      "posted_at": "2026-11-22",
+      "source_url": "https://www.adzuna.in/details/5975254354",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Blockchain"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5988869388",
+      "title": "BI/Data Analyst - Power Platform",
+      "employer": "Eurofins GSC IT DC",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5988869388",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5993508417",
+      "title": "Data Analyst-IDI-CSR COE",
+      "employer": "Sattva Consulting",
+      "posted_at": "2026-12-07",
+      "source_url": "https://www.adzuna.in/details/5993508417",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "6001429083",
+      "title": "Senior Analyst/Associate - Data Analyst",
+      "employer": "Future Standard",
+      "posted_at": "2026-12-12",
+      "source_url": "https://www.adzuna.in/details/6001429083",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Azure",
+          "priority": "required",
+          "excerpt": "Technical Business Analyst with experience in Azure cloud technologies"
+        }
+      ],
+      "source_id": "5967974292",
+      "title": "Business Analyst Data Analyst JobID JC0015828",
+      "employer": "WLEN WorldJobs LLP",
+      "posted_at": "2026-11-16",
+      "source_url": "https://www.adzuna.in/details/5967974292",
+      "salary_min": 600000.0,
+      "salary_max": 600000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Azure"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5996926719",
+      "title": "Lead, Digital Governance and IT Data Analyst",
+      "employer": "Schneider Electric",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.in/details/5996926719",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Python",
+          "priority": "required",
+          "excerpt": "data pipelines using Python and SQL"
+        },
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "data pipelines using Python and SQL"
+        },
+        {
+          "name": "ETL",
+          "priority": "required",
+          "excerpt": "Perform ETL/ELT operations, including data extraction"
+        }
+      ],
+      "source_id": "5993596793",
+      "title": "Data Operation Analyst",
+      "employer": "Acme Services Private Limited",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.in/details/5993596793",
+      "salary_min": 1900000.0,
+      "salary_max": 2000000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "ETL",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5972595057",
+      "title": "Data Analyst and Auditor Support - Environment Health and Safety",
+      "employer": "3M",
+      "posted_at": "2026-11-20",
+      "source_url": "https://www.adzuna.in/details/5972595057",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5970562569",
+      "title": "Data Science Analyst",
+      "employer": "eBay",
+      "posted_at": "2026-11-18",
+      "source_url": "https://www.adzuna.in/details/5970562569",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5987835937",
+      "title": "Data Management Analyst",
+      "employer": "Weekday AI",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5987835937",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Data Modeling",
+          "priority": "required",
+          "excerpt": "problem framing and data modeling to experience design"
+        }
+      ],
+      "source_id": "5986479610",
+      "title": "Data Visualization - Analyst",
+      "employer": "JPMorganChase",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.in/details/5986479610",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Data Modeling"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "data quality",
+          "priority": "unspecified",
+          "excerpt": "improve enterprise data quality, governance, reporting, and analytics"
+        }
+      ],
+      "source_id": "5989786317",
+      "title": "Data Management Analyst",
+      "employer": "Weekday",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989786317",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "data quality"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5993356835",
+      "title": "Senior Data Analyst, Ingredients (6 Months Fixed Contract)",
+      "employer": "Euromonitor",
+      "posted_at": "2026-12-07",
+      "source_url": "https://www.adzuna.in/details/5993356835",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Salesforce",
+          "priority": "required",
+          "excerpt": "responsible for the end-to-end delivery of Salesforce data, reporting"
+        }
+      ],
+      "source_id": "5996255177",
+      "title": "Salesforce Data & Reporting Analyst",
+      "employer": "Cushman & Wakefield",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.in/details/5996255177",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Salesforce"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5988271203",
+      "title": "Senior Data Governance Analyst",
+      "employer": "Finastra Technology",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5988271203",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Data Warehousing",
+          "priority": "required",
+          "excerpt": "technically skilled in BI/reporting tools and data warehousing"
+        }
+      ],
+      "source_id": "5984919007",
+      "title": "Product Development Data Analyst and Client Reporting Specialist, Assistant Vice President",
+      "employer": "State Street",
+      "posted_at": "2026-12-01",
+      "source_url": "https://www.adzuna.in/details/5984919007",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Data Warehousing"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "data science",
+          "priority": "unspecified",
+          "excerpt": "join the Data Science and AI Engineering team"
+        },
+        {
+          "name": "AI",
+          "priority": "unspecified",
+          "excerpt": "descriptive, predictive, and emerging AI-enabled analytics"
+        }
+      ],
+      "source_id": "5985833675",
+      "title": "Data Science Analyst - Cigna Healthcare",
+      "employer": "The Cigna Group",
+      "posted_at": "2026-12-02",
+      "source_url": "https://www.adzuna.in/details/5985833675",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "AI",
+        "data science"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "AI",
+          "priority": "unspecified",
+          "excerpt": "at the intersection of data, AI, and domain knowledge"
+        },
+        {
+          "name": "data science",
+          "priority": "unspecified",
+          "excerpt": "how the team leverages AI and data science methods"
+        }
+      ],
+      "source_id": "5965395340",
+      "title": "Sr. Data Research Analyst II",
+      "employer": "RELX INC",
+      "posted_at": "2026-11-14",
+      "source_url": "https://www.adzuna.in/details/5965395340",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "AI",
+        "data science"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5994272064",
+      "title": "ANALYST DATA & INSIGHTS",
+      "employer": "TE Connectivity",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.in/details/5994272064",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5987462363",
+      "title": "Analyst-Data Science",
+      "employer": "American Express",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5987462363",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5996267978",
+      "title": "Analyst, Data Management",
+      "employer": "BlackRock",
+      "posted_at": "2026-12-09",
+      "source_url": "https://www.adzuna.in/details/5996267978",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5999171090",
+      "title": "Analyst, Data Management",
+      "employer": "BlackRock",
+      "posted_at": "2026-12-11",
+      "source_url": "https://www.adzuna.in/details/5999171090",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Workday",
+          "priority": "required",
+          "excerpt": "lifecycle management of workforce within Workday"
+        }
+      ],
+      "source_id": "5983333916",
+      "title": "Data Management Analyst (EMEA Time Zone)",
+      "employer": "Qualcomm",
+      "posted_at": "2026-11-30",
+      "source_url": "https://www.adzuna.in/details/5983333916",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Workday"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "GIS",
+          "priority": "unspecified",
+          "excerpt": "analyzed using GIS tools, Python, PySpark, SQL, and AWS"
+        },
+        {
+          "name": "Python",
+          "priority": "unspecified",
+          "excerpt": "analyzed using GIS tools, Python, PySpark, SQL, and AWS"
+        },
+        {
+          "name": "Apache Spark",
+          "priority": "unspecified",
+          "excerpt": "analyzed using GIS tools, Python, PySpark, SQL, and AWS"
+        },
+        {
+          "name": "SQL",
+          "priority": "unspecified",
+          "excerpt": "analyzed using GIS tools, Python, PySpark, SQL, and AWS"
+        },
+        {
+          "name": "AWS",
+          "priority": "unspecified",
+          "excerpt": "analyzed using GIS tools, Python, PySpark, SQL, and AWS"
+        }
+      ],
+      "source_id": "5998119869",
+      "title": "GIS Analyst - Data Solutions",
+      "employer": "Azira",
+      "posted_at": "2026-12-10",
+      "source_url": "https://www.adzuna.in/details/5998119869",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Apache Spark",
+        "AWS",
+        "GIS",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5989225267",
+      "title": "Senior Analyst, Data Automation",
+      "employer": "J&J Family of Companies",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989225267",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5989815714",
+      "title": "Senior Analyst, Data Automation",
+      "employer": "Johnson & Johnson",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989815714",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "Primary Skills Data Profiling, Lineage, source to target mapping, validation SQL US Regulatory reporting EDW"
+        },
+        {
+          "name": "Data Profiling",
+          "priority": "required",
+          "excerpt": "Data Profiling, Validation, Mapping and can speak to internal stakeholders"
+        },
+        {
+          "name": "EDW",
+          "priority": "required",
+          "excerpt": "validation SQL US Regulatory reporting EDW Banking domain"
+        },
+        {
+          "name": "US Regulatory reporting",
+          "priority": "required",
+          "excerpt": "SQL US Regulatory reporting EDW Banking domain"
+        },
+        {
+          "name": "Banking domain",
+          "priority": "required",
+          "excerpt": "EDW Banking domain"
+        }
+      ],
+      "source_id": "5979867013",
+      "title": "Lead Data Management Analyst(UR Regulatory Reporting) - R01571480",
+      "employer": "Brillio",
+      "posted_at": "2026-11-26",
+      "source_url": "https://www.adzuna.in/details/5979867013",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Banking domain",
+        "Data Profiling",
+        "EDW",
+        "SQL",
+        "US Regulatory reporting"
+      ]
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5989807319",
+      "title": "Technical Business Analyst – Data & Digital",
+      "employer": "Resmed",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989807319",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Regulatory reporting",
+          "priority": "required",
+          "excerpt": "Regulatory reporting depends on trusted data"
+        },
+        {
+          "name": "data quality",
+          "priority": "required",
+          "excerpt": "remediates data quality issues across trading and banking book"
+        }
+      ],
+      "source_id": "5978634946",
+      "title": "Data Management Financial Controller-Analyst",
+      "employer": "JPMorganChase",
+      "posted_at": "2026-11-25",
+      "source_url": "https://www.adzuna.in/details/5978634946",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "data quality",
+        "Regulatory reporting"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Azure",
+          "priority": "preferred",
+          "excerpt": "Platform Engineering or Data Operations, preferably on Microsoft Azure"
+        }
+      ],
+      "source_id": "6002220781",
+      "title": "Senior Analyst, EDT Data Operations",
+      "employer": "Stryker",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.in/details/6002220781",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Azure"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5966103129",
+      "title": "Analyst Planview Platform Data & Reporting",
+      "employer": "Magna International",
+      "posted_at": "2026-11-14",
+      "source_url": "https://www.adzuna.in/details/5966103129",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "6002207421",
+      "title": "Analyst Planview Platform Data & Reporting",
+      "employer": "Magna International, Inc",
+      "posted_at": "2026-12-13",
+      "source_url": "https://www.adzuna.in/details/6002207421",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5988259882",
+      "title": "Business Analyst",
+      "employer": "India’s first online school",
+      "posted_at": "2026-12-03",
+      "source_url": "https://www.adzuna.in/details/5988259882",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Business Intelligence",
+          "priority": "unspecified",
+          "excerpt": "management, and related BI solutions"
+        }
+      ],
+      "source_id": "5989225523",
+      "title": "Business Analyst III",
+      "employer": "ThermoFisher Scientific",
+      "posted_at": "2026-12-04",
+      "source_url": "https://www.adzuna.in/details/5989225523",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence"
+      ]
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "MDM",
+          "priority": "required",
+          "excerpt": "Master Data Management (MDM) for the Product domain"
+        },
+        {
+          "name": "ERP Cloud",
+          "priority": "required",
+          "excerpt": "product data across enterprise systems such as ERP Cloud"
+        },
+        {
+          "name": "PLM",
+          "priority": "required",
+          "excerpt": "Product Lifecycle Management (PLM)"
+        }
+      ],
+      "source_id": "5990727962",
+      "title": "Business Analyst",
+      "employer": "NetApp",
+      "posted_at": "2026-12-05",
+      "source_url": "https://www.adzuna.in/details/5990727962",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "ERP Cloud",
+        "MDM",
+        "PLM"
+      ]
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5966625143",
+      "title": "Finance Business Analyst",
+      "employer": "NetApp",
+      "posted_at": "2026-11-15",
+      "source_url": "https://www.adzuna.in/details/5966625143",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5994826359",
+      "title": "Advanced Business Analyst I",
+      "employer": "Novo Nordisk",
+      "posted_at": "2026-12-08",
+      "source_url": "https://www.adzuna.in/details/5994826359",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "Key Responsibilities SQL and Data Infrastructure Desig"
+        },
+        {
+          "name": "data pipelines",
+          "priority": "required",
+          "excerpt": "architect automated data pipelines, build scalable reporting workflows"
+        }
+      ],
+      "source_id": "5955041425",
+      "title": "Data Analyst",
+      "employer": "Rentomojo",
+      "posted_at": "2026-11-06",
+      "source_url": "https://www.adzuna.in/details/5955041425",
+      "salary_min": 800000.0,
+      "salary_max": 1000000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "data pipelines",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "ETL",
+          "priority": "required",
+          "excerpt": "build, and maintain scalable ELT/ETL"
+        }
+      ],
+      "source_id": "5935580888",
+      "title": "Data Analyst",
+      "employer": "GE Vernova",
+      "posted_at": "2026-10-20",
+      "source_url": "https://www.adzuna.in/details/5935580888",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "ETL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5964774530",
+      "title": "Data Analyst",
+      "employer": "Fam",
+      "posted_at": "2026-11-13",
+      "source_url": "https://www.adzuna.in/details/5964774530",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Tableau",
+          "priority": "required",
+          "excerpt": "Marketing Data Analyst (Tableau and Marketing Analytics)"
+        },
+        {
+          "name": "Marketing Analytics",
+          "priority": "required",
+          "excerpt": "Marketing Data Analyst (Tableau and Marketing Analytics)"
+        }
+      ],
+      "source_id": "5931827287",
+      "title": "Marketing Data Analyst",
+      "employer": "Cross Border Talents",
+      "posted_at": "2026-10-17",
+      "source_url": "https://www.adzuna.in/details/5931827287",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Marketing Analytics",
+        "Tableau"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5956638570",
+      "title": "Senior Data Analyst",
+      "employer": "Aqilea",
+      "posted_at": "2026-11-07",
+      "source_url": "https://www.adzuna.in/details/5956638570",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5939439819",
+      "title": "Sustainability Data Analyst",
+      "employer": "Revantage",
+      "posted_at": "2026-10-23",
+      "source_url": "https://www.adzuna.in/details/5939439819",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5932384734",
+      "title": "Senior Data Analyst",
+      "employer": "MiQ",
+      "posted_at": "2026-10-17",
+      "source_url": "https://www.adzuna.in/details/5932384734",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5945911691",
+      "title": "Principal Data Analyst",
+      "employer": "Ethos Life",
+      "posted_at": "2026-10-29",
+      "source_url": "https://www.adzuna.in/details/5945911691",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Clinical Data Analysis",
+          "priority": "required",
+          "excerpt": "experience in Clinical Data Analysis, Clinical/R&D Analytics"
+        },
+        {
+          "name": "Clinical/R&D Analytics",
+          "priority": "required",
+          "excerpt": "experience in Clinical Data Analysis, Clinical/R&D Analytics"
+        }
+      ],
+      "source_id": "5964494066",
+      "title": "Clinical Data Analyst",
+      "employer": "HyrHub",
+      "posted_at": "2026-11-13",
+      "source_url": "https://www.adzuna.in/details/5964494066",
+      "salary_min": 700000.0,
+      "salary_max": 1500000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Clinical Data Analysis",
+        "Clinical/R&D Analytics"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "strong hands-on SQL and data analysis sk"
+        }
+      ],
+      "source_id": "5957706366",
+      "title": "Techno-Functional Data Analyst",
+      "employer": "Luxoft India Llp",
+      "posted_at": "2026-11-08",
+      "source_url": "https://www.adzuna.in/details/5957706366",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5930114568",
+      "title": "Senior Data Analyst II",
+      "employer": "RELX INC",
+      "posted_at": "2026-10-16",
+      "source_url": "https://www.adzuna.in/details/5930114568",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "Clinical Data Analysis",
+          "priority": "required",
+          "excerpt": "experience in Clinical Data Analysis, Clinical/R&D Analytics"
+        },
+        {
+          "name": "Clinical/R&D Analytics",
+          "priority": "required",
+          "excerpt": "experience in Clinical Data Analysis, Clinical/R&D Analytics"
+        }
+      ],
+      "source_id": "5963084588",
+      "title": "Senior Clinical Data Analyst",
+      "employer": "HyrHub",
+      "posted_at": "2026-11-12",
+      "source_url": "https://www.adzuna.in/details/5963084588",
+      "salary_min": 700000.0,
+      "salary_max": 1500000.0,
+      "salary_currency": "INR",
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Clinical Data Analysis",
+        "Clinical/R&D Analytics"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5963463980",
+      "title": "Data Analyst -Technical Lead",
+      "employer": "RGBSI",
+      "posted_at": "2026-11-12",
+      "source_url": "https://www.adzuna.in/details/5963463980",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5964782207",
+      "title": "Finance and Strategy Data Analyst",
+      "employer": "Stripe",
+      "posted_at": "2026-11-13",
+      "source_url": "https://www.adzuna.in/details/5964782207",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Business Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "business intelligence",
+          "priority": "unspecified",
+          "excerpt": "experienced in business intelligence, data analysis, reporting, dashboard development"
+        },
+        {
+          "name": "Data Analytics",
+          "priority": "unspecified",
+          "excerpt": "experienced in business intelligence, data analysis, reporting, dashboard development"
+        },
+        {
+          "name": "dashboard development",
+          "priority": "unspecified",
+          "excerpt": "experienced in business intelligence, data analysis, reporting, dashboard development"
+        }
+      ],
+      "source_id": "5953983084",
+      "title": "Data Analyst / Business Intelligence Developer",
+      "employer": "PrimeTalentBridge",
+      "posted_at": "2026-11-05",
+      "source_url": "https://www.adzuna.in/details/5953983084",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "Business Intelligence",
+        "dashboard development",
+        "Data Analytics"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "SQL",
+          "priority": "required",
+          "excerpt": "Advanced proficiency in SQL-based data analysis, including complex querying, data validation, reconciliation, and reporting."
+        },
+        {
+          "name": "BigQuery",
+          "priority": "required",
+          "excerpt": "Google Cloud Platform (GCP BigQuery)"
+        },
+        {
+          "name": "GDW",
+          "priority": "required",
+          "excerpt": "Hands-on experience working with GDW (Global Data Warehouse)"
+        }
+      ],
+      "source_id": "5931482054",
+      "title": "Data Analyst – Financial Services Domain",
+      "employer": "Livec Staffing Services Private Limited",
+      "posted_at": "2026-10-17",
+      "source_url": "https://www.adzuna.in/details/5931482054",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "BigQuery",
+        "GDW",
+        "SQL"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "GIS",
+          "priority": "unspecified",
+          "excerpt": "geographic information system (GIS) mapping, data curation, and competitive database maintenance"
+        }
+      ],
+      "source_id": "5960011073",
+      "title": "Lead Market Data Analyst I",
+      "employer": "Kroger Capability Center",
+      "posted_at": "2026-11-10",
+      "source_url": "https://www.adzuna.in/details/5960011073",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "GIS"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5944172757",
+      "title": "Principal Data Governance Analyst",
+      "employer": "Commvault",
+      "posted_at": "2026-10-28",
+      "source_url": "https://www.adzuna.in/details/5944172757",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5940660093",
+      "title": "Senior Data Quality Analyst",
+      "employer": "Caterpillar",
+      "posted_at": "2026-10-24",
+      "source_url": "https://www.adzuna.in/details/5940660093",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5941181343",
+      "title": "Senior Data Quality Analyst",
+      "employer": "Caterpillar, Inc.",
+      "posted_at": "2026-10-25",
+      "source_url": "https://www.adzuna.in/details/5941181343",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5959365261",
+      "title": "Client Data Onboarding Analyst",
+      "employer": "Gresham",
+      "posted_at": "2026-11-09",
+      "source_url": "https://www.adzuna.in/details/5959365261",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5949456707",
+      "title": "Data Science - Analyst 3",
+      "employer": "eBay",
+      "posted_at": "2026-11-01",
+      "source_url": "https://www.adzuna.in/details/5949456707",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "eDiscovery",
+          "priority": "required",
+          "excerpt": "Independently handle complex data processing and eDiscovery production tasks."
+        }
+      ],
+      "source_id": "5953917142",
+      "title": "Sr Analyst, Data Ops",
+      "employer": "Consilio",
+      "posted_at": "2026-11-05",
+      "source_url": "https://www.adzuna.in/details/5953917142",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "eDiscovery"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5936315371",
+      "title": "Data/Information Management Analyst",
+      "employer": "Citigroup",
+      "posted_at": "2026-10-21",
+      "source_url": "https://www.adzuna.in/details/5936315371",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5931827293",
+      "title": "Quality Analyst - Data Review Expert",
+      "employer": "Mercor",
+      "posted_at": "2026-10-17",
+      "source_url": "https://www.adzuna.in/details/5931827293",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [
+        {
+          "name": "AIOps",
+          "priority": "unspecified",
+          "excerpt": "digital workspace infrastructure and proprietary AIOps platforms"
+        }
+      ],
+      "source_id": "5940184262",
+      "title": "Senior IT Ops Analyst",
+      "employer": "YO AI Labs",
+      "posted_at": "2026-10-24",
+      "source_url": "https://www.adzuna.in/details/5940184262",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": [
+        "AIOps"
+      ]
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5964769841",
+      "title": "Analyst, Data Governance & Reporting, Brio India",
+      "employer": "Revantage",
+      "posted_at": "2026-11-13",
+      "source_url": "https://www.adzuna.in/details/5964769841",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst",
+      "skill_evidence": [],
+      "source_id": "5951887148",
+      "title": "Engineering Division - Data Quality & Governance - Analyst - Bengaluru",
+      "employer": "Goldman Sachs",
+      "posted_at": "2026-11-03",
+      "source_url": "https://www.adzuna.in/details/5951887148",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    },
+    {
+      "matched_title": "Data Analyst (Analytics)",
+      "skill_evidence": [],
+      "source_id": "5961903010",
+      "title": "Senior Analyst, Business Intelligence",
+      "employer": "LG Ad Solutions",
+      "posted_at": "2026-11-11",
+      "source_url": "https://www.adzuna.in/details/5961903010",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "salary_period": null,
+      "salary_is_predicted": false,
+      "skills": []
+    }
+  ]
+}

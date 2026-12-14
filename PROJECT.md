@@ -4,9 +4,9 @@
 
 Turn a hiring request into a market brief that a Joveo Customer Success Manager can share with a client hiring manager or recruiter. The CSM enters the request, answers clarifying questions, and reviews the brief before sharing it. The brief summarizes observed demand, compensation, and skills for a role and location, and recommends a job title, salary band when supported, and skills to highlight.
 
-The unit of analysis is a job posting. Resume matching and candidate ranking are outside scope. The React frontend and FastAPI backend are scaffolded. The workflow and market brief interface below describe the planned implementation.
+The unit of analysis is a job posting. Resume matching and candidate ranking are outside scope. React displays the conversation and versioned briefs. FastAPI runs the graph and serves the exports.
 
-The assessment build runs locally with no paid services. Use a free-tier OpenAI-compatible model, sample postings during development, and live Adzuna calls within its free allowance for integration checks and final sample runs. In-memory checkpoints are sufficient for the demo. Neon is optional for restart recovery if its free tier meets the need. The live jobs search requires no vector database.
+The app runs locally with either fictional sample postings or live Adzuna data. Both modes use an LLM for skill extraction and brief synthesis. The server defaults to Nebius with `zai-org/GLM-5.3-Flash`, and the browser can supply a per-request OpenAI-compatible provider configuration. In-memory checkpoints support a local demo. Configure Neon Postgres to retain checkpoints and preferences across restarts.
 
 ## Technology stack
 
@@ -14,112 +14,134 @@ The assessment build runs locally with no paid services. Use a free-tier OpenAI-
 | --- | --- |
 | Runtime and dependencies | Python 3.12 and uv with a committed `uv.lock` |
 | Workflow | LangGraph typed `StateGraph`, conditional edges, `interrupt()`, and `Command(resume=...)` |
-| Run checkpointing | LangGraph `InMemorySaver`, keyed by a unique thread ID per run |
-| Model and tools | OpenAI-compatible Chat Completions for brief summaries, with a planned Adzuna search function exposed as a model-bound LangChain `@tool` |
+| Run checkpointing | LangGraph `InMemorySaver` or `PostgresSaver`, keyed by thread ID |
+| Model | Nebius `zai-org/GLM-5.3-Flash` by default, called through an OpenAI-compatible chat API |
+| LangChain | `@tool` exposes Adzuna search. The `ChatOpenAI` adapter binds that tool to the configured model, and the backend validates the selected title before calling Adzuna. |
 | Jobs data | Adzuna API via HTTPX, using credentials and a country-specific search endpoint |
 | Structured data and output | Pydantic models for search plans, extraction results, and the final market brief. Python renders Markdown from the validated brief and serializes it to JSON. |
 | Backend API | FastAPI served by Uvicorn, with Pydantic request and response schemas |
-| Frontend | React and Vite with npm, a search form, an inline clarification panel, run status, and a downloadable brief |
+| Frontend | React and Vite with chat and structured intake, plan approval, streamed progress, an evidence explorer, and versioned briefs |
 | Configuration | `python-dotenv`, a Git-ignored `.env`, and a committed `.env.example` |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["Intake and validate hiring request"] --> B{"Request clear?"}
-    B -->|Yes| D["Build search plan"]
-    B -->|No| C["Pause and ask 1–3 targeted questions"]
-    C -->|Resume same thread with answers| B
-    D --> E["Model calls the Adzuna search tool"]
-    E --> F["Filter, normalize, and deduplicate postings"]
-    F --> G{"Too few relevant postings and retries available?"}
-    G -->|Yes| H["Broaden search and record the retry"]
-    H --> E
-    G -->|No| I["Analyze postings and merge batch results"]
-    I --> J["Generate and validate Pydantic brief"]
-    J --> K["Render Markdown and JSON"]
+    User["User"] <--> UI["React · intake, plan review, and brief"]
+    UI <-->|"HTTP requests and SSE progress"| API["FastAPI"]
+    API --> Intake
+    Graph <-->|"Checkpoints and preferences"| Store[("Neon Postgres or in-memory storage")]
+
+    subgraph Graph["LangGraph workflow"]
+        Intake["Interpret role and location"] --> Clear{"Request clear?"}
+        Clear -->|No| Clarify["Pause for clarification"]
+        Clarify --> Intake
+        Clear -->|Yes| Plan["Propose search plan"]
+        Plan -->|Live| Review["Pause for plan approval"]
+        Plan -->|Sample| Sample["Load fictional postings"]
+        Review --> Search["Select and run a LangChain search tool call"]
+        Search --> Filter["Filter and deduplicate postings"]
+        Filter --> Ready{"Below target with a wider window available?"}
+        Ready -->|Yes| Broaden["Widen the search window"]
+        Broaden --> Search
+        Ready -->|No| Batch["Extract skills in parallel with Send"]
+        Sample --> Batch
+        Batch --> Metrics["Compute pooled metrics in Python"]
+        Metrics --> Brief["Synthesize and validate the brief"]
+        Brief --> Followup["Pause for follow-up"]
+        Followup -->|Question| Answer["Answer from saved brief evidence"]
+        Answer --> Followup
+        Followup -->|Refinement| Intake
+    end
+
+    Search --> Adzuna["Adzuna Jobs API"]
+    Intake -.-> Model["Nebius LLM by default"]
+    Search -.->|"Tool selection"| Model
+    Batch -.-> Model
+    Brief -.-> Model
+    Brief --> Exports["JSON and Markdown exports"]
 ```
+
+The diagram shows the main path when postings are available. A search with zero postings skips skill batching and goes directly to aggregation. The [graph routing diagram](#graph-routing) shows recovery paths.
 
 ### Graph state
 
 | Field | Responsibility |
 | --- | --- |
 | `request` | Role, location, and optional seniority, work arrangement, and preferred currency |
-| `clarifications` | Questions, answers, and any assumptions adopted after clarification |
+| `clarification_log` | Questions, answers, and any assumptions adopted after clarification |
 | `search_plan` | Title variants, country and location, date range, and target number of relevant postings |
+| `proposed_search`, `approved_search` | Snapshots used to show the original proposal and approved edits |
 | `search_attempts` | Queries used, broadening count, results per attempt, and any API errors |
 | `postings` | Unique relevant postings and evidence references, including source IDs and links when available |
-| `analysis` | Merged skill counts, hiring activity, comparable salary observations, and coverage |
+| `expansion_count`, `seen_ids` | Search window index and previously examined IDs |
+| `candidates`, `title_matches`, `exclusions` | Current review set, per-posting votes and reasons for exclusions |
+| `batch_extractions`, `draft_brief` | Parallel evidence and the validated aggregate awaiting interpretation |
+| `artifacts`, `active_artifact_id` | Versioned briefs and the selected refinement context |
 | `brief` | Validated market brief used to produce both downloads |
 
 ### Frontend and backend boundary
 
-React sends requests to FastAPI through the same-origin `/api` path. In development, Vite proxies those requests to Uvicorn. FastAPI owns the graph, checkpoints, and provider credentials. The scaffold exposes `GET /api/health` to verify the connection.
+React sends requests to FastAPI through the same-origin `/api` path. In development, Vite proxies those requests to Uvicorn. FastAPI runs the graph and exposes `GET /api/health` for liveness and default model configuration. When a user supplies their own provider key, React sends it with the request and FastAPI uses it for that invocation.
 
-In the planned agent flow, FastAPI starts a run and returns its thread ID along with any questions produced by `interrupt()`. React keeps the thread ID for the active run and sends it back with the user’s answers. FastAPI invokes `Command(resume=answers)` on that thread. The graph records the answers and checks whether it has enough information to proceed. In-memory checkpoints support resumption while the backend process is running.
+In the agent flow, FastAPI starts a run and returns its thread ID along with any questions produced by `interrupt()`. React keeps the thread ID for the active run and sends it back with the user’s answers. FastAPI invokes `Command(resume=answers)` on that thread. The graph records the answers and checks whether it has enough information to proceed. In-memory checkpoints support resumption while the backend process is running.
 
-The model chooses Adzuna queries within the search plan and extracts structured signals such as skills from descriptions. The graph owns the search-broadening limit. Python deduplicates evidence, merges per-posting skill mentions, and computes statistics from the underlying records. Keeping those calculations in code makes the brief easier to verify.
+After live plan approval, FastAPI streams server-sent events for search, relevance review, search expansion, batch progress, aggregation, and synthesis. React shows the events beside the approved plan and opens the brief when the stream completes. See [the API overview](README.md#backend-api-overview).
 
 ### Class diagram
 
-The proposed Python types show what the graph carries between nodes and what the final brief exposes. The typed graph state holds the validated request, collected evidence, and analysis for one run.
+The conceptual types show what the graph carries between nodes and what the final brief exposes. The typed graph state holds the validated request, collected evidence, and analysis for one run.
 
 ```mermaid
 classDiagram
     direction LR
-    class GraphState {
+    class RunState {
         <<TypedDict>>
-        HiringRequest request
-        Clarification[] clarifications
-        SearchPlan search_plan
-        SearchAttempt[] search_attempts
-        JobPosting[] postings
-        MarketAnalysis analysis
-        MarketBrief brief
-    }
-    class HiringRequest {
-        str role
-        str location
-        Optional~str~ seniority
-        Optional~str~ work_arrangement
-        Optional~str~ preferred_currency
-    }
-    class Clarification {
-        str question
-        Optional~str~ answer
+        dict request
+        list clarification_log
+        dict search_plan
+        list search_attempts
+        list postings
+        list batch_extractions
+        dict draft_brief
+        list artifacts
     }
     class SearchPlan {
-        str[] title_variants
+        str title_query
+        str[] titles
         str country
         str location
-        date start_date
-        date end_date
+        int lookback_days
+        int max_days
         int target_postings
     }
     class SearchAttempt {
-        str[] queries
-        int relevant_count
-        str[] errors
+        str title_query
+        int lookback_days
+        int new_relevant_postings
+        int api_total_count
+        str error
     }
     class JobPosting {
         str source_id
         str source_url
         str title
         str employer
-        date posted_at
+        str posted_at
         str description
-        Optional~SalaryObservation~ salary
     }
-    class MarketAnalysis {
-        int posting_count
-        int salary_disclosure_count
-        int comparable_salary_count
-        Optional~SalaryStats~ salary_stats
-        SkillCount[] skills
-        EmployerCount[] employers
+    class BriefArtifact {
+        str id
+        int version
+        SearchPlan approved_plan
+        MarketBrief brief
+        str brief_markdown
     }
     class MarketBrief {
         str summary
+        DemandMetrics demand
+        CompensationMetrics compensation
+        SkillCount[] top_skills
         Insight[] insights
         Recommendations recommendations
         HiringOutlook hiring_outlook
@@ -130,13 +152,11 @@ classDiagram
         Confidence confidence
         int supporting_postings
     }
-    GraphState --> "1" HiringRequest
-    GraphState --> "0..*" Clarification
-    GraphState --> "0..1" SearchPlan
-    GraphState --> "0..*" SearchAttempt
-    GraphState --> "0..*" JobPosting
-    GraphState --> "0..1" MarketAnalysis
-    GraphState --> "0..1" MarketBrief
+    RunState --> "0..1" SearchPlan
+    RunState --> "0..*" SearchAttempt
+    RunState --> "0..*" JobPosting
+    RunState --> "0..*" BriefArtifact
+    BriefArtifact *-- "1" MarketBrief
     MarketBrief *-- "0..*" Insight
 ```
 
@@ -150,9 +170,9 @@ sequenceDiagram
     participant UI as React
     participant API as FastAPI
     participant Graph as LangGraph
-    participant Store as InMemorySaver
-    participant Model as OpenAI-compatible model
-    participant Tool as Adzuna search tool
+    participant Store as LangGraph checkpointer
+    participant Model as Nebius LLM
+    participant Tool as LangChain Adzuna tool
     participant Adzuna as Adzuna API
 
     User->>UI: Submit Engineer, Texas
@@ -169,45 +189,60 @@ sequenceDiagram
     API->>Graph: Invoke Command with answers and the same thread ID
     Graph->>Store: Load checkpoint for the thread ID
     Store-->>Graph: Restore paused state
-    Graph->>Model: Plan the search and select a tool query
+    Graph-->>API: Pause for plan approval
+    API-->>UI: Show editable search plan
+    User->>UI: Approve or edit the plan
+    UI->>API: POST /api/runs/{thread_id}/approve/stream
+    API->>Graph: Resume with approved scope
+    Graph->>Model: Select an approved query
     Model-->>Graph: Request an Adzuna tool call
     Graph->>Tool: Execute the model-selected query
     Tool->>Adzuna: Request job postings
     Adzuna-->>Tool: Return postings and metadata
     Tool-->>Graph: Return search results
-    Note over Graph,Model: Analyze available evidence and validate the market brief
+    Note over Graph,Model: Extract skills in parallel, aggregate metrics, and validate the brief
+    API-->>UI: Stream search and analysis progress
     Graph-->>API: Return completed brief
     API-->>UI: Return brief for display and download
     UI-->>User: Show report and export actions
 ```
 
-The endpoint paths in this diagram are proposed. A clear request skips the clarification exchange and proceeds to search within the initial run.
+A clear live request goes straight to plan approval. Sample runs use local postings.
 
-### Data flow diagram
-
-This diagram follows the evidence from intake through the two formats generated from the same validated brief.
+### Graph routing
 
 ```mermaid
 flowchart TD
-    Request["Hiring request and clarification answers"] --> Plan["Validate input and build search plan"]
-    Plan --> Search["Adzuna tool queries"]
-    Search --> Raw["Raw postings, source metadata, and fetch outcomes"]
-    Raw --> Normalize["Filter relevance, normalize fields, and deduplicate by posting identity"]
-    Normalize --> Evidence["Unique relevant postings with source references"]
-    Evidence --> Demand["Count postings, recency, and top employers"]
-    Evidence --> Pay["Count salary disclosures and normalize comparable observations"]
-    Evidence --> Skills["Extract skills in batches, normalize aliases, and merge by posting ID"]
-    Demand --> Aggregate["Combine metrics, coverage, and supporting counts"]
-    Pay --> Aggregate
-    Skills --> Aggregate
-    Request --> Notes["Record questions, answers, search scope, retries, and assumptions"]
-    Plan --> Notes
-    Raw --> Notes
-    Aggregate --> Brief["Apply confidence rules and validate the Pydantic brief"]
-    Notes --> Brief
-    Brief --> JSON["JSON export"]
-    Brief --> Markdown["Markdown export"]
+    START --> assess_scope
+    assess_scope -->|incomplete| clarify
+    clarify -->|resume| assess_scope
+    assess_scope -->|clear| plan_search
+    plan_search -->|sample| load_sample_postings
+    plan_search -->|live| review_plan
+    review_plan -->|approved| search_adzuna
+    search_adzuna --> evaluate_relevance
+    search_adzuna -->|tool selection failed| review_plan
+    evaluate_relevance -->|failure without evidence| review_plan
+    evaluate_relevance -->|below target and window available| broaden_search
+    broaden_search --> search_adzuna
+    broaden_search -->|planning failed| review_plan
+    evaluate_relevance -->|ready or partial| analyze_batch
+    evaluate_relevance -->|empty| aggregate_metrics
+    load_sample_postings -->|Send| analyze_batch
+    load_sample_postings -->|empty| aggregate_metrics
+    analyze_batch --> aggregate_metrics
+    aggregate_metrics --> build_brief
+    aggregate_metrics -->|live skill extraction failed| review_plan
+    aggregate_metrics -->|sample skill extraction failed| END
+    build_brief --> await_followup
+    build_brief -->|live synthesis failed| review_plan
+    build_brief -->|sample synthesis failed| END
+    await_followup --> handle_followup
+    handle_followup -->|refine| assess_scope
+    handle_followup -->|answer or clarify| await_followup
 ```
+
+The conditional edge after relevance checks the approved window and unique posting count. A live run targets 200 postings and can expand from 30 to 60 to 90 days within the approved cap. Broadening can add related titles, up to five total. `Send` dispatches skill extraction in batches of up to 40 postings, with a 28,000-byte input budget per batch and up to two concurrent batches per run. Aggregation pools the evidence by posting ID. The synthesis step validates the model's selections against verified metrics. Required model steps allow up to three attempts, and exhausted attempts surface an error. Live approval streams report the error in an SSE frame and permit a retry from plan review.
 
 ## Functional requirements
 
@@ -252,33 +287,21 @@ flowchart TD
 | Vague clarification answer | Ask a focused follow-up if essential information is still missing. Record any assumption used to proceed. |
 | Niche role, small market, or no results | Broaden at most twice. Report thin or absent evidence and withhold unsupported numerical estimates. |
 | Duplicate postings or skill aliases | Count each unique posting once, and each normalized skill at most once per posting, including across batches. |
-| More than 200 relevant postings | Batch and merge analysis while preserving evidence counts and computing pooled salary statistics. |
+| Search reaches the 200-posting target | Stop gathering evidence. Analyze the retained postings in parallel batches, then compute pooled statistics. |
 | Missing, hourly, annual, or mixed-currency salaries | Normalize using documented assumptions when possible. Exclude incomparable values from salary estimates and report the resulting coverage. |
 | Adzuna rate limit, timeout, error, or unsupported country | Report the condition clearly, retain any usable evidence, and identify unsupported coverage or failed queries in the run notes. |
 | Malformed model output | Validate against the schema and surface a clear error if a valid brief cannot be produced. |
 
 ## Good-to-haves and stretch goal
 
-These are planned additions after the core workflow works end to end.
+The React UI supports clarification, plan approval, live batch progress, versioned briefs, and downloads. A LangGraph Store remembers preferences across runs. Sample runs use fictional records and the configured LLM, so they can run without Adzuna credentials.
 
-| Good-to-have | Proposed implementation |
-| --- | --- |
-| Minimal web UI | Use the React and FastAPI scaffold to collect a role and location, show clarification questions inline, and display the completed brief with JSON and Markdown downloads. |
-| Search-plan approval | Add a second LangGraph pause after planning and before the first Adzuna call. Show the title variants, location, and date range. Resume the same thread with the approved or edited plan, then use that plan for the search. |
-| Retry or fallback for malformed model output | Retry once with the Pydantic validation feedback when a model response fails schema validation. Surface a clear error if the retry also fails. A fallback model is another option. |
-| Parallel batch analysis | Use LangGraph `Send` to analyze batches concurrently. Merge results by posting ID, count each posting once, and compute salary statistics from pooled observations. |
-| Deployed app | Provide a reviewer-accessible link if a free deployment can run the verified workflow. The local demo is sufficient for the required walkthrough. |
+## Assessment walkthrough
 
-**Stretch goal.** Use a LangGraph `Store` to remember a user's preferences across runs. For example, a user who chooses GBP in one run can see it prefilled on their next request. The checkpointer preserves progress within an individual run. The Store carries preferences across runs.
-
-**Priority for the assessment.** Start with the UI, one structured-output retry, and search-plan approval after the required workflow passes its acceptance checks. In the demo, edit the search plan's location, approve it, and show that the Adzuna query uses the revised location.
-
-## Build and submission
-
-1. Implement the graph and verify the clear path and checkpointed clarification flow with fixture data.
-2. Verify that the selected OpenAI-compatible model supports the planned tool calls and structured outputs. Connect Adzuna and verify relevance filtering, deduplication, bounded search broadening, and failure handling.
-3. Add batched analysis, the confidence rules, and the Pydantic brief rendered in both formats.
-4. Connect the React workflow to the FastAPI endpoints, run the live examples, and prepare the assessment deliverables.
+1. Open the compiled graph and show the two conditional decisions.
+2. Start with Engineer in Texas, clarify Civil Engineer in Dallas, edit the plan to Austin and approve.
+3. Trace the date expansions, exclusions and skill evidence. Compare the exported JSON and Markdown.
+4. Select a previous brief, refine its scope and show how the next version preserves the earlier evidence.
 
 The submission consists of a **public GitHub repository** with a README and `.env.example`, **two sample runs** under `samples/` with JSON and Markdown briefs and any clarification questions, a **one-page write-up**, and a **2–3 minute recorded walkthrough**. The assessment asks for submission within three days of receipt. A deployed link is optional.
 
