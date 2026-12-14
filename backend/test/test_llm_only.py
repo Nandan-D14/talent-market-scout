@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from backend.adzuna import SearchPage
 from backend.main import app
 from backend.model import plan_search_llm
-from backend.test.llm_fakes import mock_llm_pipeline
+from backend.test.llm_fakes import approve_live_plan, mock_llm_pipeline
 
 
 def _parse_sse(raw_body: str) -> list[tuple[str, dict]]:
@@ -40,19 +40,15 @@ class StrictLlmOnlyTest(TestCase):
         env_patch.start()
         self.addCleanup(env_patch.stop)
 
-    def test_unconfigured_key_fails_initial_and_sample_runs_with_502(self) -> None:
+    def test_unconfigured_key_fails_new_live_runs_with_502(self) -> None:
         with TestClient(app) as client:
             chat_live = client.post("/api/runs", json={"message": "Data Analyst in Austin"})
             self.assertEqual(chat_live.status_code, 502)
             self.assertIn("LLM failed", chat_live.json()["detail"])
 
-            chat_sample = client.post("/api/runs", json={"message": "Data Analyst in Bangalore", "source": "sample"})
-            self.assertEqual(chat_sample.status_code, 502)
-            self.assertIn("LLM failed", chat_sample.json()["detail"])
-
-            structured_sample = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"})
-            self.assertEqual(structured_sample.status_code, 502)
-            self.assertIn("LLM failed", structured_sample.json()["detail"])
+            structured_live = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"})
+            self.assertEqual(structured_live.status_code, 502)
+            self.assertIn("LLM failed", structured_live.json()["detail"])
 
     def test_clarification_resume_rolls_back_on_llm_failure_and_succeeds_on_retry(self) -> None:
         with mock_llm_pipeline(), TestClient(app) as client:
@@ -61,7 +57,7 @@ class StrictLlmOnlyTest(TestCase):
             thread_id = paused["thread_id"]
             initial_turns = len(paused["history"])
 
-            with patch("backend.workflow.interpret", return_value=None):
+            with patch("backend.runs.intake.interpret", return_value=None):
                 failed = client.post(f"/api/runs/{thread_id}/resume", json={"message": "Civil Engineer in Dallas"})
             self.assertEqual(failed.status_code, 502)
             self.assertIn("LLM failed", failed.json()["detail"])
@@ -102,32 +98,32 @@ class StrictLlmOnlyTest(TestCase):
             thread_id = start["thread_id"]
 
             # 1. Tool selection fails -> 502 (never uses approved order silently)
-            with patch("backend.workflow.choose_search_title", return_value=None):
+            with patch("backend.runs.search.choose_search_title", return_value=None):
                 resp = client.post(f"/api/runs/{thread_id}/approve", json=approval)
             self.assertEqual(resp.status_code, 502)
             self.assertIn("LLM failed", resp.json()["detail"])
 
             # 2. Ambiguous relevance fails -> 502 (never excludes silently as unverified)
-            with patch("backend.workflow.classify_ambiguous", return_value=({}, 1)):
+            with patch("backend.runs.search.classify_ambiguous", return_value=({}, 1)):
                 resp = client.post(f"/api/runs/{thread_id}/approve", json=approval)
             self.assertEqual(resp.status_code, 502)
             self.assertIn("LLM failed", resp.json()["detail"])
 
             # 3. Search broadening fails -> 502
-            with patch("backend.workflow.plan_broadening", return_value=None):
+            with patch("backend.runs.search.plan_broadening", return_value=None):
                 resp = client.post(f"/api/runs/{thread_id}/approve", json=approval)
             self.assertEqual(resp.status_code, 502)
             self.assertIn("LLM failed", resp.json()["detail"])
 
             # 4. Brief synthesis fails -> 502 (never returns template brief)
-            with patch("backend.workflow.summarize_brief", return_value=None):
+            with patch("backend.runs.report.summarize_brief", return_value=None):
                 resp = client.post(f"/api/runs/{thread_id}/approve", json=approval)
             self.assertEqual(resp.status_code, 502)
             self.assertIn("LLM failed", resp.json()["detail"])
             self.assertEqual(client.get(f"/api/runs/{thread_id}/export/json").status_code, 409)
 
             # 5. Streaming skill extraction failure emits SSE error 502 without persisting partial batches
-            with patch("backend.workflow.extract_batch_skills", return_value=(None, "skill extraction failed after 3 attempts (invalid schema)")):
+            with patch("backend.runs.report.extract_batch_skills", return_value=(None, "skill extraction failed after 3 attempts (invalid schema)")):
                 sse_fail = client.post(f"/api/runs/{thread_id}/approve/stream", json=approval)
             self.assertEqual(sse_fail.status_code, 200)
             frames = _parse_sse(sse_fail.text)
@@ -147,6 +143,7 @@ class StrictLlmOnlyTest(TestCase):
     def test_followup_rolls_back_request_id_and_history_on_llm_failure_then_retries(self) -> None:
         with mock_llm_pipeline(), TestClient(app) as client:
             run = client.post("/api/runs", json={"role": "Data Analyst", "location": "Bangalore"}).json()
+            run = approve_live_plan(client, run)
             thread_id = run["thread_id"]
             baseline_turns = len(run["history"])
             followup_payload = {
@@ -154,12 +151,12 @@ class StrictLlmOnlyTest(TestCase):
                 "request_id": "req-followup-1",
             }
 
-            with patch("backend.workflow.classify_followup", return_value=None):
+            with patch("backend.runs.followup.classify_followup", return_value=None):
                 r1 = client.post(f"/api/runs/{thread_id}/followup", json=followup_payload)
             self.assertEqual(r1.status_code, 502)
             self.assertIn("LLM failed", r1.json()["detail"])
 
-            with patch("backend.workflow.answer_followup", return_value=None):
+            with patch("backend.runs.followup.answer_followup", return_value=None):
                 r2 = client.post(f"/api/runs/{thread_id}/followup", json=followup_payload)
             self.assertEqual(r2.status_code, 502)
             self.assertIn("LLM failed", r2.json()["detail"])
@@ -176,7 +173,7 @@ class StrictLlmOnlyTest(TestCase):
 
     def test_plan_search_llm_retries_validation_feedback_and_enforces_rollback(self) -> None:
         env = {"NEBIUS_API_KEY": "test-key", "NEBIUS_MODEL": "zai-org/GLM-5.3-Flash"}
-        with patch.dict("os.environ", env), patch("backend.model.complete") as mock_complete:
+        with patch.dict("os.environ", env), patch("backend.model.client.complete") as mock_complete:
             mock_complete.side_effect = [
                 json.dumps({"titles": ["Civil Engineer", "civil engineer"], "max_days": 60, "rationale": "Duplicate titles should fail."}),
                 json.dumps({"titles": ["Civil Engineer"], "max_days": 30, "rationale": "Wrong window should fail override."}),
@@ -196,7 +193,7 @@ class StrictLlmOnlyTest(TestCase):
 
         with mock_llm_pipeline(), TestClient(app) as client:
             # 1. Initial start failure in plan_search -> 502 LLM failed
-            with patch("backend.workflow.plan_search_llm", return_value=None):
+            with patch("backend.runs.intake.plan_search_llm", return_value=None):
                 start_fail = client.post("/api/runs", json={"message": "Civil Engineer in Austin"})
             self.assertEqual(start_fail.status_code, 502)
             self.assertIn("LLM failed", start_fail.json()["detail"])
@@ -205,7 +202,7 @@ class StrictLlmOnlyTest(TestCase):
             paused = client.post("/api/runs", json={"message": "Engineer in Texas"}).json()
             tid = paused["thread_id"]
             baseline_turns = len(paused["history"])
-            with patch("backend.workflow.plan_search_llm", return_value=None):
+            with patch("backend.runs.intake.plan_search_llm", return_value=None):
                 resume_fail = client.post(f"/api/runs/{tid}/resume", json={"message": "Civil Engineer in Dallas"})
             self.assertEqual(resume_fail.status_code, 502)
             self.assertIn("LLM failed", resume_fail.json()["detail"])
@@ -232,7 +229,7 @@ class StrictLlmOnlyTest(TestCase):
             sid = live_done["thread_id"]
             sample_turns = len(live_done["history"])
             refine_payload = {"message": "Now check Austin instead", "request_id": "refine-plan-1"}
-            with patch("backend.workflow.plan_search_llm", return_value=None):
+            with patch("backend.runs.intake.plan_search_llm", return_value=None):
                 ref_fail = client.post(f"/api/runs/{sid}/followup", json=refine_payload)
             self.assertEqual(ref_fail.status_code, 502)
             self.assertIn("LLM failed", ref_fail.json()["detail"])

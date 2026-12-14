@@ -12,9 +12,10 @@ import psycopg
 from psycopg_pool import PoolTimeout
 from pydantic import BaseModel
 
-from backend.model import server_llm_info
+from backend.model.config import server_llm_info
 from backend.persistence import open_persistence
-from backend.workflow import configure_persistence, preferences_router, router
+from backend.runs.api import preferences_router, router
+from backend.runs.graph import configure_persistence
 
 
 @asynccontextmanager

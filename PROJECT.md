@@ -6,7 +6,7 @@ Turn a hiring request into a market brief that a Joveo Customer Success Manager 
 
 The unit of analysis is a job posting. Resume matching and candidate ranking are outside scope. React displays the conversation and versioned briefs. FastAPI runs the graph and serves the exports.
 
-The app runs locally with either fictional sample postings or live Adzuna data. Both modes use an LLM for skill extraction and brief synthesis. The server defaults to Nebius with `zai-org/GLM-5.3-Flash`, and the browser can supply a per-request OpenAI-compatible provider configuration. In-memory checkpoints support a local demo. Configure Neon Postgres to retain checkpoints and preferences across restarts.
+The app searches live Adzuna data and uses an LLM for skill extraction and brief synthesis. The server defaults to Nebius with `zai-org/GLM-5.3-Flash`, and the browser can supply a per-request OpenAI-compatible provider configuration. In-memory checkpoints support a local demo. Configure Neon Postgres to retain checkpoints and preferences across restarts.
 
 ## Technology stack
 
@@ -29,19 +29,19 @@ The app runs locally with either fictional sample postings or live Adzuna data. 
 
 ```mermaid
 flowchart TD
-    User["User"] --> UI["React app · frontend/src/main.tsx"]
+    User["User"] --> UI["React app · frontend/src/app/app.tsx"]
     UI <-->|"HTTP JSON · approval SSE"| API["FastAPI · backend/main.py"]
     Vite["Vite · frontend/vite.config.ts"] -.->|"dev-only /api proxy"| API
-    UI <-->|"drafts · run cache · LLM config"| BrowserStore["Browser localStorage · frontend/src/storage.ts"]
+    UI <-->|"drafts · run cache · LLM config"| BrowserStore["Browser storage · frontend/src/lib/storage/"]
 
     API -->|"invoke / resume"| Runtime["Compiled LangGraph runtime"]
     Runtime -->|"RunResponse"| API
     Runtime <-->|"checkpoints · preferences · thread summaries"| Persistence["LangGraph saver + Store · backend/persistence.py"]
 
-    API --> Workflow["StateGraph Workflow · backend/workflow.py"]
+    API --> Workflow["StateGraph Workflow · backend/runs/graph.py"]
     Runtime --> Workflow
 
-    Runtime -.->|"model calls"| LLM["OpenAI-compatible model client · backend/model.py"]
+    Runtime -.->|"model calls"| LLM["OpenAI-compatible model client · backend/model/client.py"]
     Workflow -->|"job search"| AdzunaTool["Adzuna tool · backend/adzuna.py"]
     AdzunaTool -->|"HTTPX request"| Adzuna["Adzuna Jobs API"]
 
@@ -75,18 +75,13 @@ flowchart TD
     Questions -->|Yes| Clarify["clarify · interrupt"]
     Clarify --> Scope
     Questions -->|No| Plan["plan_search"]
-    Plan --> Source{"Posting source?"}
-
-    Source -->|Adzuna| Approval["review_plan · interrupt"]
+    Plan --> Approval["review_plan · interrupt"]
     Approval --> Search["search_adzuna"]
     Search --> Relevance["evaluate_relevance"]
     Relevance --> Expand{"Below target and another window allowed?"}
     Expand -->|Yes| Broaden["broaden_search"]
     Broaden --> Search
     Expand -->|No| Dispatch["dispatch_batches"]
-
-    Source -->|Sample| Sample["load_sample_postings"]
-    Sample --> Dispatch
 
     Dispatch -->|Batches up to 40| Extract["analyze_batch · skill extraction"]
     Dispatch -->|No postings| Metrics["aggregate_metrics"]
@@ -106,13 +101,13 @@ flowchart TD
     classDef output fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
 
     class Scope start
-    class Plan,Search,Relevance,Broaden,Sample,Dispatch,Extract,Metrics,Handle process
-    class Questions,Source,Expand decision
+    class Plan,Search,Relevance,Broaden,Dispatch,Extract,Metrics,Handle process
+    class Questions,Expand decision
     class Clarify,Approval,Followup interrupt
     class Brief output
 ```
 
-The workflow diagram shows the main path and the live-search recovery. A search with zero postings skips skill batching and goes directly to aggregation. Sample runs skip plan approval. The [graph routing diagram](#graph-routing) lists every compiled edge, including the model-failure paths.
+The workflow diagram shows the main path and the live-search recovery. A search with zero postings skips skill batching and goes directly to aggregation. The [graph routing diagram](#graph-routing) lists every compiled edge, including the model-failure paths.
 
 ### Graph state
 
@@ -126,7 +121,7 @@ The workflow diagram shows the main path and the live-search recovery. A search 
 | `postings` | Unique relevant postings and evidence references, including source IDs and links when available |
 | `expansion_count`, `seen_ids`, `broadening_notes` | Search window index, previously examined IDs, and notes for each widening |
 | `candidates`, `title_matches`, `exclusions` | Current review set, per-posting votes and reasons for exclusions |
-| `source`, `llm_error`, `search_error` | Posting source (`sample` or `adzuna`) and any failure that redirects the graph to plan review |
+| `source`, `llm_error`, `search_error` | Posting source (`adzuna` for new runs, `sample` for archived runs) and any failure that redirects the graph to plan review |
 | `batch_extractions`, `draft_brief` | Parallel evidence and the validated aggregate awaiting interpretation |
 | `artifacts`, `active_artifact_id` | Versioned briefs and the selected refinement context |
 | `brief` | Validated market brief used to produce both downloads |
@@ -149,7 +144,7 @@ After live plan approval, FastAPI streams server-sent events for search, relevan
 - **Input handling.** Every model prompt treats job text and user messages as data, not instructions. The model can only select an approved title, and the server checks that choice before calling Adzuna.
 - **Grounded output.** The brief text is assembled from clauses the server renders from verified metrics, and the model only picks clause IDs. A follow-up answer is rejected when it contains a number the saved brief cannot support.
 - **Thread serialisation.** Resumes on one thread ID run under a striped lock, so two requests cannot resume the same thread at once while other threads continue.
-- **Failure recovery.** When a required model step fails after its retries, a live run returns to plan review with the error, and a sample run ends. The thread history is restored to its prior state so the user can retry.
+- **Failure recovery.** When a required model step fails after its retries, an approval run returns to plan review with the error. The thread history is restored to its prior state so the user can retry.
 
 ### Class diagram
 
@@ -282,7 +277,31 @@ sequenceDiagram
     UI-->>User: Show report and export actions
 ```
 
-A clear live request goes straight to plan approval. Sample runs use local postings.
+A clear request goes straight to plan approval.
+
+### Backend module ownership
+
+`backend/runs/` contains the HTTP handlers and workflow for research runs. Shared analysis, Adzuna access, persistence, and model code live in `backend/`.
+
+| Area | Code |
+| --- | --- |
+| FastAPI startup and HTTP endpoints | [main.py](backend/main.py) wires [runs/api.py](backend/runs/api.py). [runs/execution.py](backend/runs/execution.py) owns run execution and shared approval validation. [runs/approval_stream.py](backend/runs/approval_stream.py) sends SSE frames. Define request and response models in [runs/schemas.py](backend/runs/schemas.py). |
+| Graph routing and checkpoints | Add nodes and edges in [runs/graph.py](backend/runs/graph.py). Define persisted state and stage inputs in [runs/state.py](backend/runs/state.py). Keep existing node IDs and state keys compatible with saved runs. |
+| Intake and live search | [runs/intake.py](backend/runs/intake.py) owns clarification and approval. [runs/search.py](backend/runs/search.py) coordinates provider queries, relevance, broadening, and batch dispatch. [runs/search_queries.py](backend/runs/search_queries.py) screens candidates and executes individual queries. |
+| Analysis and reports | [analysis/](backend/analysis/) contains market metrics and evidence policies. [runs/report_draft.py](backend/runs/report_draft.py) assembles the draft, [runs/report.py](backend/runs/report.py) handles graph progress and synthesis, and [brief_markdown.py](backend/brief_markdown.py) renders exports. |
+| Follow-up evidence | [followup/](backend/followup/) separates intent routing, report evidence selection, and grounded answers. [runs/followup.py](backend/runs/followup.py) applies the result to the graph. |
+| Model calls | [model/config.py](backend/model/config.py) owns provider settings and request overrides. [model/client.py](backend/model/client.py) owns transport and retries. The other [model modules](backend/model/) handle search planning, skills, synthesis, and follow-ups. |
+| Persistence | [persistence.py](backend/persistence.py) opens the checkpoint saver and store. [runs/preferences.py](backend/runs/preferences.py) owns preference access. |
+
+### Frontend module ownership
+
+| Area | Code |
+| --- | --- |
+| Startup and layout | [main.tsx](frontend/src/main.tsx) initializes React. [app/](frontend/src/app/) wires the page, header, and API key settings. |
+| Run lifecycle | [runs/](frontend/src/runs/) owns run requests, clarification and approval, streaming, and drafts. [use-saved-threads.ts](frontend/src/runs/use-saved-threads.ts) handles thread recovery, and [use-run-artifacts.ts](frontend/src/runs/use-run-artifacts.ts) handles report selection and panel state. |
+| UI components | [components/chat/](frontend/src/components/chat/) renders the conversation and composer. [components/search/](frontend/src/components/search/) renders the approval plan and search progress. |
+| Reports and storage | [reports/](frontend/src/reports/) owns report rendering, evidence, and downloads. [lib/storage/](frontend/src/lib/storage/) separates drafts, thread recovery, artifact preferences, user identity, and provider configuration. |
+| Styles | [styles.css](frontend/src/styles.css) loads feature stylesheets in cascade order. Report content styles live in [report.css](frontend/src/reports/report.css). |
 
 ### Graph routing
 
@@ -292,8 +311,10 @@ flowchart TD
     assess_scope -->|incomplete| clarify
     clarify -->|resume| assess_scope
     assess_scope -->|clear| plan_search
-    plan_search -->|sample| load_sample_postings
-    plan_search -->|live| review_plan
+    plan_search -->|ready| review_plan
+    plan_search -->|clarification rollback| clarify
+    plan_search -->|follow-up rollback| await_followup
+    assess_scope -->|follow-up rollback| await_followup
     review_plan -->|approved| search_adzuna
     search_adzuna --> evaluate_relevance
     search_adzuna -->|tool selection failed| review_plan
@@ -303,15 +324,11 @@ flowchart TD
     broaden_search -->|planning failed| review_plan
     evaluate_relevance -->|ready or partial| analyze_batch
     evaluate_relevance -->|empty| aggregate_metrics
-    load_sample_postings -->|Send| analyze_batch
-    load_sample_postings -->|empty| aggregate_metrics
     analyze_batch --> aggregate_metrics
     aggregate_metrics --> build_brief
     aggregate_metrics -->|live skill extraction failed| review_plan
-    aggregate_metrics -->|sample skill extraction failed| END
     build_brief --> await_followup
     build_brief -->|live synthesis failed| review_plan
-    build_brief -->|sample synthesis failed| END
     await_followup --> handle_followup
     handle_followup -->|refine| assess_scope
     handle_followup -->|answer or clarify| await_followup
@@ -369,7 +386,7 @@ The conditional edge after relevance checks the approved window and unique posti
 
 ## Good-to-haves and stretch goal
 
-The React UI supports clarification, plan approval, live batch progress, versioned briefs, and downloads. A LangGraph Store remembers preferences across runs. Sample runs use fictional records and the configured LLM, so they can run without Adzuna credentials.
+The React UI supports clarification, plan approval, live batch progress, versioned briefs, and downloads. A LangGraph Store remembers preferences across runs. Completed reports from the retired sample mode are still available in thread history and as exports.
 
 ## Assessment walkthrough
 

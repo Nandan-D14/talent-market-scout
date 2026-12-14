@@ -9,7 +9,7 @@ from psycopg_pool import ConnectionPool
 
 from backend.main import app
 from backend.persistence import POOL_CONNECTION_KWARGS, open_checkpointer, open_persistence
-from backend.test.llm_fakes import mock_llm_pipeline
+from backend.test.llm_fakes import approve_live_plan, mock_llm_pipeline
 
 
 class PersistenceTest(TestCase):
@@ -152,7 +152,7 @@ class PersistenceTest(TestCase):
                 "max_days": None,
             })
 
-            # A sample run may use preferences but must never change live defaults.
+            # Per-run values become preferences only after approval.
             run1 = client.post(
                 "/api/runs",
                 headers=user_a,
@@ -163,11 +163,12 @@ class PersistenceTest(TestCase):
                     "work_arrangement": "remote",
                 },
             ).json()
-            self.assertEqual(run1["status"], "completed")
-            self.assertEqual(run1["brief"]["preferred_currency"], "GBP")
+            self.assertEqual(run1["status"], "needs_approval")
+            self.assertEqual(run1["search_plan"]["preferred_currency"], "GBP")
 
             self.assertIsNone(client.get("/api/preferences", headers=user_a).json()["preferred_currency"])
-            client.put("/api/preferences", headers=user_a, json={"preferred_currency": "GBP"})
+            completed = approve_live_plan(client, run1, headers=user_a)
+            self.assertEqual(completed["status"], "completed")
             # Store remembers preferences for Alice, not Bob
             self.assertEqual(
                 client.get("/api/preferences", headers=user_a).json()["preferred_currency"],
