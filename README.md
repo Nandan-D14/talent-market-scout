@@ -52,7 +52,6 @@ The image builds the frontend, serves the API and the built app on port 8080, an
 
 - **Try a live clarification + plan-edit run:** Send **Engineer in Texas**, reply **Civil Engineer in Dallas**, optionally open **Options** or edit the plan (for example, change **Dallas** to **Austin**, choose a date window or preferred currency), and click **Approve and search**.
 - **Interactive follow-up & Artifact Side Panel:** Completed briefs open in a dedicated split-pane **Artifact Panel** on the right (with version switcher pills `v1`, `v2`, … and responsive drawer support) while keeping the chat open on the left. Ask grounded follow-up questions (e.g., *"Draft a short client update email"*, *"Which employers are hiring most?"*) with zero extra Adzuna calls, or refine the search in the same thread (e.g., *"Now check Austin instead"*, *"Widen to 90 days"*).
-- **Try a sample run (with an LLM API key configured):** Select **Sample postings** and send **Data Analyst in Bangalore** (runs without Adzuna calls; requires either a configured server `NEBIUS_API_KEY` or a browser **API Key** for LLM extraction and synthesis).
 - **Bring Your Own LLM API Key (in-app popup):** Click **API Key** in the top header (or use the startup prompt when no server `NEBIUS_API_KEY` is configured) to enter your own Nebius, OpenAI, OpenRouter, Google Gemini, or custom OpenAI-compatible `https://` key. Keys are stored only in browser `localStorage` and forwarded per request via `X-LLM-Api-Key` / `X-LLM-Model` / `X-LLM-Base-Url` headers (never persisted on the server or written to exports).
 - **Export results:** Use the **JSON** and **Markdown** download buttons inside the Artifact Panel (or `GET /api/runs/{thread_id}/export/json` and `/export/markdown`, with optional `?artifact_id=brief-1` to export earlier versions).
 - **Thread recovery & cross-run preferences:** Active runs sync `?thread=<thread_id>` into the browser URL so refreshing restores the conversation and step via `GET /api/runs/{thread_id}`. If the progress stream is unavailable, the browser repeats the approval as a plain request. Preferences such as `preferred_currency`, `work_arrangement`, and `max_days` persist across runs in a LangGraph `Store` (`/api/preferences`) and prefill automatically on your next search.
@@ -111,7 +110,7 @@ Interactive Swagger docs are available at [http://127.0.0.1:8010/docs](http://12
 
 ## Confidence thresholds
 
-Python calculates each insight's metrics, confidence, supporting count, and denominator from the deduplicated sample. The model writes the finding from that evidence. [Analysis code](backend/analysis.py)
+Python calculates each insight's metrics, confidence, supporting count, and denominator from the deduplicated sample. The model writes the finding from that evidence. [Analysis code](backend/analysis/insights.py)
 
 | Insight type | High confidence | Medium confidence | Low confidence |
 | --- | --- | --- | --- |
@@ -149,7 +148,7 @@ Both chat and structured live intake pass through LLM scope verification (`inter
 
 Each unique posting votes for one approved title (ties use approved order). Skills count once per posting, with balanced parenthesis preservation (`Data Quality (DQ)`) and alias merging (`Postgres` → `PostgreSQL`, `BI` → `Business Intelligence`). Live analysis fans out batches of up to 40 rows (`28 KB` UTF-8 budget, `max_concurrency=2`) via LangGraph `Send`. Python computes demand, compensation and confidence. The LLM composes a structured draft by selecting and connecting verified clauses for each finding, recommendation and summary sentence. It selects the outlook and the supporting signals. Each clause binds a fact to its metric and unit. Invalid IDs, unsupported labels, misplaced facts or a summary outside two to three sentences trigger validation feedback and retry. JSON exports include all extracted skills and per-posting evidence, while Markdown caps the **Requested Skills** table to the top 20 skills for readability.
 
-The selected brief supplies context for follow-ups, including approved edits. A follow-up that asks to compare two or more briefs in the same thread gets a side-by-side summary of postings, pay, top skill, and outlook for each version. The frontend generates a request ID so retries return the current thread state without duplicating turns. Sample runs use local fixtures and leave live preferences untouched.
+The selected brief supplies context for follow-ups, including approved edits. A follow-up that asks to compare two or more briefs in the same thread gets a side-by-side summary of postings, pay, top skill, and outlook for each version. The frontend generates a request ID so retries return the current thread state without duplicating turns. New runs use live Adzuna postings. Previously completed sample reports can still be opened and exported.
 
 ## Known limitations
 

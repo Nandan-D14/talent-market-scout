@@ -1,0 +1,78 @@
+/* Phase 2: Split-pane workspace & Artifact Side Panel */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.chat-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.workspace.has-artifact .chat-pane {
+  flex: 0 0 clamp(340px, 43%, 540px);
+  border-right: 1px solid var(--line);
+}
+.workspace.has-artifact .compose-area,
+.workspace.has-artifact .messages {
+  width: min(100% - 2rem, 36rem);
+}
+.turn-text {
+  white-space: pre-wrap;
+}
+
+.artifact-reopen {
+  border-color: #dcd4f7;
+  background: #f5f2ff;
+  color: var(--accent-dark);
+}
+.history-menu {
+  position: relative;
+}
+.history-popover {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 40;
+  width: min(21rem, 88vw);
+  max-height: 22rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--line);
+  background: white;
+  box-shadow: 0 12px 34px rgba(23, 22, 43, 0.14);
+}
+.history-item {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+}
+.history-item strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-item span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.history-item[data-active=true] {
+  background: #f4f0ff;
+  border-color: #d8cef8;
+}

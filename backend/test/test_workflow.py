@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
@@ -8,6 +9,7 @@ from backend.adzuna import AdzunaError, SearchPage
 from backend.intake import Intent
 from backend.main import app
 from backend.model import BriefSynthesis, BroadeningDecision, SearchPlanDraft, summarize_brief
+from backend.runs import graph as run_graph
 from backend.test.llm_fakes import mock_llm_pipeline
 
 
@@ -27,47 +29,51 @@ class WorkflowTest(TestCase):
         env_patch.start()
         self.addCleanup(env_patch.stop)
 
-    def test_clear_request_returns_sample_brief_and_exports(self) -> None:
-        with TestClient(app) as client, mock_llm_pipeline():
-            response = client.post("/api/runs", json={
-                "role": "Data Analyst",
-                "location": "Bangalore",
-            })
+    def test_new_runs_reject_sample_mode(self) -> None:
+        with TestClient(app) as client:
+            for request in (
+                {"message": "Data Analyst in Bangalore"},
+                {"role": "Data Analyst", "location": "Bangalore"},
+            ):
+                with self.subTest(request=request):
+                    response = client.post("/api/runs", json=request | {"source": "sample"})
+                    self.assertEqual(response.status_code, 422)
+                    self.assertIn("Sample mode has been removed", response.text)
 
+    def test_historical_sample_report_remains_readable_and_exportable(self) -> None:
+        fixture = Path(__file__).resolve().parents[2] / "samples" / "verified-sample-data-analyst" / "brief.json"
+        brief = json.loads(fixture.read_text(encoding="utf-8"))
+        thread_id = "historical-sample"
+        url = f"/api/runs/{thread_id}"
+        with TestClient(app) as client:
+            run_graph.workflow.update_state(
+                {"configurable": {"thread_id": thread_id}},
+                {"source": "sample", "phase": "completed", "brief": brief},
+                as_node="build_brief",
+            )
+
+            response = client.get(url)
             self.assertEqual(response.status_code, 200)
             run = response.json()
             self.assertEqual(run["status"], "completed")
-            self.assertEqual(run["questions"], [])
-            brief = run["brief"]
-            self.assertEqual(brief["source"], "sample")
-            self.assertEqual(brief["posting_count"], 3)
-            self.assertEqual(brief["skills"]["PostgreSQL"], 2)
-            self.assertEqual(brief["skills"]["Power BI"], 2)
-            self.assertEqual(brief["skills"]["Excel"], 2)
-            self.assertEqual(brief["compensation"]["currency"], "INR")
-            self.assertEqual(brief["compensation"]["comparable_count"], 3)
-            self.assertEqual(brief["compensation"]["median"], 1200000.0)
-            self.assertTrue(brief["recommendations"]["salary_band"]["available"])
-            self.assertIn(brief["hiring_outlook"]["label"], {"Favourable", "Competitive", "Hard to fill"})
-            self.assertEqual(brief["run_notes"]["skill_extraction_method"], "llm")
-            self.assertEqual(brief["summary_source"], "llm")
-            self.assertIn("# Talent Market Brief: Data Analyst — Bangalore", run["brief_markdown"])
+            self.assertEqual(run["brief"]["source"], "sample")
+            self.assertEqual(run["brief"]["posting_count"], brief["posting_count"])
 
-            thread_id = run["thread_id"]
-            json_export = client.get(f"/api/runs/{thread_id}/export/json")
+            json_export = client.get(url + "/export/json")
             self.assertEqual(json_export.status_code, 200)
             self.assertIn("application/json", json_export.headers["content-type"])
             self.assertIn("talent-market-brief-data-analyst-bangalore.json", json_export.headers["content-disposition"])
-            self.assertEqual(json_export.json(), brief)
+            self.assertEqual(json_export.json(), run["brief"])
 
-            md_export = client.get(f"/api/runs/{thread_id}/export/markdown")
+            md_export = client.get(url + "/export/markdown")
             self.assertEqual(md_export.status_code, 200)
             self.assertIn("text/markdown", md_export.headers["content-type"])
-            self.assertIn("talent-market-brief-data-analyst-bangalore.md", md_export.headers["content-disposition"])
             self.assertEqual(md_export.text, run["brief_markdown"])
 
-            missing = client.get("/api/runs/does-not-exist/export/json")
-            self.assertEqual(missing.status_code, 404)
+            followup = client.post(url + "/followup", json={"message": "Who is hiring?"})
+            self.assertEqual(followup.status_code, 409)
+            self.assertIn("Start a live Adzuna run", followup.text)
+            self.assertEqual(client.get("/api/runs/does-not-exist/export/json").status_code, 404)
 
     def test_clarification_resumes_same_thread_and_fetches_adzuna(self) -> None:
         adzuna_payload = {
@@ -207,11 +213,11 @@ class WorkflowTest(TestCase):
                 "NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test",
                 "ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test",
             }),
-            patch("backend.model.request_completion") as completion,
-            patch("backend.model.ChatOpenAI") as chat,
+            patch("backend.model.client.request_completion") as completion,
+            patch("backend.runs.search_tools.ChatOpenAI") as chat,
             patch("backend.adzuna.httpx.get") as adzuna,
-            patch("backend.workflow.plan_broadening", return_value=broadening),
-            patch("backend.workflow.summarize_brief", return_value=synthesis),
+            patch("backend.runs.search.plan_broadening", return_value=broadening),
+            patch("backend.runs.report.summarize_brief", return_value=synthesis),
         ):
             location_response = {"choices": [{"message": {"content": json.dumps({
                 "status": "valid", "canonical_location": "Austin",
@@ -346,16 +352,16 @@ class WorkflowTest(TestCase):
                 "NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test",
                 "ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test",
             }),
-            patch("backend.workflow.interpret", return_value=Intent(role="Data Analyst", location="Austin", country="us")),
-            patch("backend.workflow.plan_search_llm", return_value=SearchPlanDraft(
+            patch("backend.runs.intake.interpret", return_value=Intent(role="Data Analyst", location="Austin", country="us")),
+            patch("backend.runs.intake.plan_search_llm", return_value=SearchPlanDraft(
                 titles=["Data Analyst"],
                 max_days=30,
                 rationale="Focused Data Analyst search in Austin over 30 days.",
             )),
-            patch("backend.workflow.choose_search_title", return_value="Data Analyst"),
-            patch("backend.workflow.plan_broadening", return_value=None),
-            patch("backend.workflow.summarize_brief", return_value=synthesis),
-            patch("backend.model.complete", side_effect=fake_complete),
+            patch("backend.runs.search.choose_search_title", return_value="Data Analyst"),
+            patch("backend.runs.search.plan_broadening", return_value=None),
+            patch("backend.runs.report.summarize_brief", return_value=synthesis),
+            patch("backend.model.client.complete", side_effect=fake_complete),
             patch("backend.adzuna.fetch_page", return_value=SearchPage(results=jobs)),
         ):
             run = client.post("/api/runs", json={
@@ -431,7 +437,7 @@ class WorkflowTest(TestCase):
             mock_llm_pipeline(),
             TestClient(app) as client,
             patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"}),
-            patch("backend.workflow.choose_search_title", return_value="Software Engineer"),
+            patch("backend.runs.search.choose_search_title", return_value="Software Engineer"),
             patch("backend.adzuna.fetch_page") as fetch,
         ):
             fetch.side_effect = [
@@ -484,7 +490,7 @@ class WorkflowTest(TestCase):
     def test_live_summary_rejects_fictional_attribution(self) -> None:
         with (
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test"}),
-            patch("backend.model.complete", return_value="Fictional sample from Adzuna.") as model,
+            patch("backend.model.client.complete", return_value="Fictional sample from Adzuna.") as model,
         ):
             self.assertIsNone(summarize_brief({"source": "adzuna"}))
             self.assertEqual(model.call_count, 3)
@@ -493,8 +499,8 @@ class WorkflowTest(TestCase):
         with (
             TestClient(app) as client,
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test"}),
-            patch("backend.intake.complete") as completion,
-            patch("backend.workflow.plan_search_llm", return_value=SearchPlanDraft(
+            patch("backend.model.client.complete") as completion,
+            patch("backend.runs.intake.plan_search_llm", return_value=SearchPlanDraft(
                 titles=["Data Analyst"],
                 max_days=90,
                 rationale="Data Analyst roles in Bangalore over up to 90 days.",
@@ -545,8 +551,8 @@ class WorkflowTest(TestCase):
         with (
             TestClient(app) as client,
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test"}),
-            patch("backend.intake.complete", side_effect=[invalid_payload, valid_payload, invalid_payload]),
-            patch("backend.workflow.plan_search_llm", return_value=SearchPlanDraft(
+            patch("backend.model.client.complete", side_effect=[invalid_payload, valid_payload, invalid_payload]),
+            patch("backend.runs.intake.plan_search_llm", return_value=SearchPlanDraft(
                 titles=["Data Analyst"],
                 max_days=90,
                 rationale="Data Analyst roles in Austin over up to 90 days.",
@@ -594,8 +600,8 @@ class WorkflowTest(TestCase):
                 "NEBIUS_API_KEY": "test", "NEBIUS_MODEL": "test",
                 "ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test",
             }),
-            patch("backend.workflow.plan_broadening", side_effect=decisions) as broaden,
-            patch("backend.workflow.extract_batch_skills", return_value=({}, None)),
+            patch("backend.runs.search.plan_broadening", side_effect=decisions) as broaden,
+            patch("backend.runs.report.extract_batch_skills", return_value=({}, None)),
             patch("backend.adzuna.fetch_page", return_value=SearchPage(results=[
                 {"id": "j1", "title": "Data Analyst", "description": "SQL"},
             ])),

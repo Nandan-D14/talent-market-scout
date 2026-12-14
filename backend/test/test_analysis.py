@@ -141,7 +141,7 @@ class AnalysisUnitTest(TestCase):
         batch = [{"source_id": "p1", "title": "Analyst", "description": "SQL and Postgres"}]
         env = {"NEBIUS_API_KEY": "test-key", "NEBIUS_MODEL": "test-model"}
 
-        with patch.dict("os.environ", env), patch("backend.model.complete") as mock_complete:
+        with patch.dict("os.environ", env), patch("backend.model.client.complete") as mock_complete:
             mock_complete.side_effect = [
                 json.dumps({"postings": [{"id": "wrong-id", "skills": ["SQL"]}]}),
                 json.dumps({"postings": [{"id": "p1", "skills": ["Postgres", "SQL"]}]}),
@@ -154,7 +154,7 @@ class AnalysisUnitTest(TestCase):
             self.assertIn("validation_feedback", retry_payload)
             self.assertIn("Unknown posting IDs", retry_payload["validation_feedback"])
 
-        with patch.dict("os.environ", env), patch("backend.model.complete") as mock_complete:
+        with patch.dict("os.environ", env), patch("backend.model.client.complete") as mock_complete:
             mock_complete.side_effect = ["not json", "still not json", "still invalid"]
             result, error = extract_batch_skills(batch)
             self.assertIsNone(result)
@@ -162,7 +162,7 @@ class AnalysisUnitTest(TestCase):
             self.assertIn("failed after 3 attempts", error)
             self.assertEqual(mock_complete.call_count, 3)
 
-        with patch("backend.model.model_settings", return_value=None):
+        with patch("backend.model.config.model_settings", return_value=None):
             result, error = extract_batch_skills(batch)
             self.assertIsNone(result)
             assert error is not None
@@ -178,7 +178,7 @@ class AnalysisUnitTest(TestCase):
                 ],
             }]
         })
-        with patch.dict("os.environ", env), patch("backend.model.complete", side_effect=[mixed_payload, mixed_payload, mixed_payload]) as mock_complete:
+        with patch.dict("os.environ", env), patch("backend.model.client.complete", side_effect=[mixed_payload, mixed_payload, mixed_payload]) as mock_complete:
             verified: dict = {}
             result, error = extract_batch_skills(batch, evidence=verified)
             self.assertIsNone(error)
@@ -236,7 +236,7 @@ class AnalysisUnitTest(TestCase):
 
         with (
             patch.dict("os.environ", {"NEBIUS_API_KEY": "test-key", "NEBIUS_MODEL": "zai-org/GLM-5.3-Flash"}),
-            patch("backend.model.complete", side_effect=[
+            patch("backend.model.client.complete", side_effect=[
                 "not json",
                 json.dumps({"postings": [{"id": "wrong-id", "skills": []}]}),
                 json.dumps({
